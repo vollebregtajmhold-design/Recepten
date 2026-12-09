@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5a2d6e">
+<title>Recepten-Pilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paars:#5a2d6e; --paars-donker:#45204f;
+  --groen:#2e6b3a; --groen-licht:#e8f3e6; --groen-mid:#cfe6cb;
+  --creme:#f6f1e7; --wit:#fffdf8;
+  --roze:#e0177d; --blauw:#2d5fb8;
+  --tekst:#2b2b2b; --grijs:#6b6f73; --rand:#d9d2c3;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Nunito',system-ui,-apple-system,Segoe UI,sans-serif;background:var(--creme);color:var(--tekst);font-size:17px;line-height:1.45}
+button,input,select,textarea{font:inherit}
+a{color:inherit}
+
+/* ===== Header ===== */
+.top{background:var(--paars);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-top)) ;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.logo{font-weight:900;font-size:1.35rem;letter-spacing:.2px;text-decoration:none;line-height:1.05}
+.logo small{display:block;font-weight:700;font-style:italic;font-size:.72rem;opacity:.85}
+.versie{font-size:.8rem;opacity:.8;margin-left:auto}
+.btn-rond{width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:var(--groen);font-weight:900;cursor:pointer;display:grid;place-items:center;font-size:1rem}
+.btn-geel{background:#fff4a8;border-radius:8px;width:38px}
+
+.sub{background:var(--creme);border-bottom:1px solid var(--rand);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(min-width:760px){.sub{position:sticky;top:58px;z-index:19}}
+.kop{font-weight:900;color:var(--groen);letter-spacing:3px;text-transform:uppercase;font-size:1.05rem;margin-right:6px}
+.zoek{flex:1 1 220px;display:flex;align-items:center;background:#fff;border:2px solid var(--groen);border-radius:var(--radius);padding:0 10px}
+.zoek input{border:0;outline:0;padding:10px 6px;flex:1;background:transparent;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:2px solid var(--groen);background:#fff;color:var(--groen);border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.chip.aan{background:var(--groen);color:#fff}
+.chip small{opacity:.7;font-weight:700}
+.chips{flex-wrap:wrap;overflow:visible}
+.chips-break{flex-basis:100%;height:0}
+.chip.soort{border-color:var(--paars);color:var(--paars);padding:4px 10px;font-size:.92rem}
+.chip.soort.aan{background:var(--paars);color:#fff}
+.chip.snel{border-color:var(--roze);color:var(--roze)}
+.chip.snel.aan{background:var(--roze);color:#fff}
+.kaart .cat.soort{background:var(--groen);margin-left:4px}
+
+main{max-width:1150px;margin:0 auto;padding:16px 14px 100px}
+
+/* ===== Paneel (stijl uit voorbeeld) ===== */
+.paneel{background:var(--wit);border-left:4px solid #6fae4f;border-top:4px solid var(--blauw);border-bottom:4px solid var(--roze);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12);overflow:hidden;margin-bottom:18px}
+.paneel-kop{background:#d9d9d9;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.paneel-kop h2{margin:0;font-size:1.25rem;font-weight:900;color:var(--tekst);flex:1}
+.mini{border:1px solid #7a8ab8;background:#eef2fb;color:var(--blauw);border-radius:6px;padding:3px 10px;font-weight:700;font-size:.85rem;cursor:pointer}
+.rij{padding:11px 12px;border-top:1px solid var(--rand);background:var(--groen-licht)}
+
+/* ===== Lijst ===== */
+.lijst{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.item{display:flex;gap:10px;align-items:center;padding:12px;border-top:1px solid var(--rand);background:var(--groen-licht);text-decoration:none;cursor:pointer}
+.item:hover{background:var(--groen-mid)}
+.item .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .tijd{flex:0 0 auto;font-size:.85rem;color:var(--grijs);font-weight:700}
+.item mark{background:#fff4a8;color:inherit;padding:0;border-radius:2px}
+.item-oud img,.item-oud .ph{width:58px;height:58px;border-radius:8px;object-fit:cover;flex:0 0 58px;background:var(--groen-mid);display:grid;place-items:center;font-size:1.6rem}
+.item .t{font-weight:800;color:var(--groen);font-size:1.08rem}
+.item .t span{color:var(--tekst);font-weight:600}
+.item .m{font-size:.85rem;color:var(--grijs)}
+.leeg{padding:22px 14px;text-align:center;color:var(--grijs)}
+.totaal{padding:11px 12px;border-top:1px solid var(--rand);background:#e3f1ea;font-weight:700}
+
+
+/* ===== Detail ===== */
+.terug{display:inline-flex;align-items:center;gap:6px;color:var(--groen);font-weight:800;text-decoration:none;margin:0 0 12px;cursor:pointer;background:none;border:0;padding:4px 0}
+.detail{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:900px){.detail{grid-template-columns:420px 1fr;gap:18px;align-items:start}.detail .kaart{position:sticky;top:130px}}
+.kaart .foto{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--groen-mid)}
+.kaart .foto.ph{display:grid;place-items:center;font-size:4rem}
+.kaart h1{margin:0;font-size:1.6rem;font-weight:900;color:var(--groen);line-height:1.15}
+.kaart .cat{display:inline-block;margin-top:4px;font-weight:800;font-size:.8rem;color:#fff;background:var(--paars);border-radius:6px;padding:2px 9px}
+.kaart .info{padding:14px 14px 6px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;padding:6px 14px 14px}
+.meta div{background:var(--groen-licht);border:1px solid var(--groen-mid);border-radius:8px;padding:6px 10px;font-weight:700;display:flex;align-items:center;gap:6px}
+.pers button{width:28px;height:28px;border-radius:50%;border:2px solid var(--groen);background:#fff;color:var(--groen);font-weight:900;cursor:pointer;line-height:1}
+.sectie{font-weight:900;color:var(--groen);letter-spacing:2px;text-transform:uppercase;font-size:.9rem;padding:10px 14px;background:var(--creme);border-top:1px solid var(--rand)}
+.ingr{list-style:none;margin:0;padding:0}
+.ingr li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-top:1px solid var(--rand);background:var(--groen-licht);cursor:pointer}
+.ingr li.af{opacity:.5;text-decoration:line-through}
+.vink{width:22px;height:22px;border:2px solid var(--groen);border-radius:5px;flex:0 0 22px;background:#fff;display:grid;place-items:center;color:#fff;font-size:.8rem;margin-top:1px}
+li.af .vink{background:var(--groen)}
+.notitie{padding:10px 14px;border-top:1px solid var(--rand);font-size:.95rem;background:#fff8d6}
+
+.stappen{list-style:none;margin:0;padding:0;counter-reset:s}
+.stappen li{display:flex;gap:12px;padding:14px;border-top:1px solid var(--rand);background:var(--wit);cursor:pointer;font-size:1.08rem}
+.stappen li:nth-child(even){background:var(--groen-licht)}
+.stappen .nr{flex:0 0 34px;height:34px;border-radius:50%;background:var(--groen);color:#fff;font-weight:900;display:grid;place-items:center}
+.stappen li.af{opacity:.45}
+.stappen li.af .tx{text-decoration:line-through}
+.stappen li.af .nr{background:var(--grijs)}
+.voortgang{height:6px;background:var(--groen-mid)}
+.voortgang div{height:100%;background:var(--roze);transition:width .25s}
+.knoppen{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--rand);background:var(--creme)}
+.knop{border:0;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer;background:var(--groen);color:#fff}
+.knop.paars{background:var(--paars)}
+.knop.licht{background:#fff;color:var(--groen);border:2px solid var(--groen)}
+.knop.rood{background:#fff;color:#b3261e;border:2px solid #b3261e}
+
+/* ===== Formulier ===== */
+.form{padding:14px;display:grid;gap:12px;background:var(--wit)}
+.form label{font-weight:800;color:var(--groen);font-size:.92rem;display:grid;gap:4px}
+.form input,.form select,.form textarea{border:2px solid var(--rand);border-radius:8px;padding:9px 10px;background:#fff;width:100%}
+.form input:focus,.form select:focus,.form textarea:focus{outline:0;border-color:var(--groen)}
+.form textarea{min-height:130px;resize:vertical}
+.form .twee{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-weight:600;color:var(--grijs);font-size:.8rem}
+
+/* ===== Plus-knop ===== */
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:var(--roze);color:#fff;font-size:2rem;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;z-index:30}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--paars);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+.toast.aan{opacity:1}
+@media print{.top,.sub,.fab,.knoppen,.terug{display:none!important}.detail{display:block}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="#">Recepten-Pilot™<small>avondeten · zoeken · koken</small></a>
+  <span class="versie" id="bron">lokaal</span>
+  <button class="btn-rond" title="Help" onclick="help()">?</button>
+  <button class="btn-rond btn-geel" title="Nieuw recept" onclick="location.hash='#nieuw'">+</button>
+</header>
+
+<div class="sub" id="subbalk">
+  <span class="kop">Recepten</span>
+  <div class="zoek"><input id="zoek" type="search" placeholder="Zoek recept of ingrediënt…" autocomplete="off"></div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<main id="app"></main>
+<button class="fab" id="fab" title="Nieuw recept" onclick="location.hash='#nieuw'">+</button>
+<div class="toast" id="toast"></div>
+<input type="file" id="importBestand" accept=".json" hidden>
+
+<script type="module">
+/* =========================================================
+   FIREBASE (optioneel)
+   Laat op null staan = recepten worden in deze browser bewaard.
+   Plak je Firebase-config hier om recepten op al je apparaten te delen.
+   ========================================================= */
+const FIREBASE_CONFIG = null;
+/* Voorbeeld:
+const FIREBASE_CONFIG = {
+  apiKey: "…", authDomain: "…firebaseapp.com", projectId: "…",
+  storageBucket: "…", messagingSenderId: "…", appId: "…"
+};
+*/
+
+const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
+const SUBS = ['Vlees','Kip','Vis','Stamppot'];                 // soort (subrubriek)
+const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
+const LS_KEY = 'receptenpilot_v2';
+const OUDE_KEY = 'receptenpilot_v1';
+const WEG_KEY = 'receptenpilot_verwijderd';
+// oude indeling → nieuwe indeling
+const OMZET = {Vlees:['AVG','Vlees'],Kip:['Overige','Kip'],Vis:['Overige','Vis'],Vegetarisch:['Overige','Vlees'],Pasta:['Pasta','Vlees'],Stamppot:['AVG','Stamppot'],Ovenschotel:['Overige','Vlees'],Soep:['Overige','Vlees'],Wereldkeuken:['Rijst','Vlees'],Bijgerecht:['Overige','Vlees']};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const emoji = c => ({Rijst:'🍚',Pasta:'🍝',AVG:'🥔',Overige:'🍽️',Vlees:'🥩',Kip:'🍗',Vis:'🐟',Stamppot:'🍲'})[c] || '🍽️';
+
+let recepten = [];
+let filterCat = 'Alles';
+let filterSub = 'Alles';
+let alleenSnel = false;
+let zoekTekst = '';
+let wakeLock = null;
+const afgevinkt = {}; // per recept: {i:Set, s:Set}
+const porties = {};   // per recept: aantal personen
+
+/* ---------- Voorbeeldrecepten ---------- */
+const VOORBEELD = [
+  {id:'kerriesoep', titel:'Kerriesoep met kip', categorie:'Overige', sub:'Kip', tijd:35, personen:4, foto:'',
+   ingredienten:['400 g kipfilet','1 ui','1 prei','2 el kerriepoeder','40 g boter','40 g bloem','1,25 l kippenbouillon (3 blokjes)','200 ml kokosmelk of kookroom','100 g rijst','1 snufje peper en zout','1 handje verse peterselie'],
+   stappen:['Kook de rijst volgens de verpakking.','Snijd de kip in kleine blokjes.','Snipper de ui. Snijd de prei in dunne ringen.','Smelt de boter in een soeppan. Bak de ui en prei 3 minuten.','Doe de kerriepoeder erbij. Bak 1 minuut mee.','Roer de bloem erdoor. Bak 1 minuut.','Giet de bouillon er beetje bij beetje bij. Roer steeds goed.','Doe de kip in de soep. Laat 10 minuten zachtjes koken.','Roer de kokosmelk of room erdoor.','Doe de rijst in de soep. Breng op smaak met peper en zout.','Strooi er peterselie over.'],
+   notitie:'Wil je hem pittiger? Doe er een snufje sambal of chilipoeder bij.'},
+  {id:'hutspot', titel:'Hutspot met rookworst', categorie:'AVG', sub:'Stamppot', tijd:35, personen:4, foto:'',
+   ingredienten:['1 kg kruimige aardappelen','750 g winterwortel','300 g uien','1 rookworst','100 ml melk','40 g boter','1 snufje nootmuskaat','1 snufje peper en zout'],
+   stappen:['Schil de aardappelen en de wortels. Snijd ze in stukken.','Snijd de uien in grove stukken.','Doe alles in een pan. Doe er water bij tot net onder de groente.','Kook het in 20 minuten gaar.','Verwarm de rookworst in heet water (10 minuten).','Verwarm de melk. Laat de melk niet koken.','Giet de aardappelen en groente af.','Stamp alles fijn. Roer de melk en boter erdoor.','Breng op smaak met nootmuskaat, peper en zout. Serveer met de worst.'],
+   notitie:'Basis: 1 kg aardappel, 750 g wortel en 300 g ui. Lekker met grove mosterd.'},
+  {id:'zuurkool', titel:'Zuurkoolstamppot met appel', categorie:'AVG', sub:'Stamppot', tijd:35, personen:4, foto:'',
+   ingredienten:['1,25 kg kruimige aardappelen','500 g zuurkool','1 rookworst','2 appels (elstar)','40 g boter','150 ml melk','1 snufje peper'],
+   stappen:['Schil de aardappelen. Snijd ze in stukken.','Kook de aardappelen 20 minuten.','Laat de zuurkool uitlekken.','Doe na 10 minuten de zuurkool bij de aardappelen.','Verwarm de rookworst in heet water.','Schil de appels. Snijd ze in plakjes. Bak ze 5 minuten in de boter.','Verwarm de melk.','Giet de aardappelen en zuurkool af. Stamp ze fijn met de melk.','Schep de appel erdoor. Serveer met de worst.'],
+   notitie:'Is het te zuur? Gebruik meer aardappel of meer appel.'},
+  {id:'lasagne', titel:'Lasagne bolognese', categorie:'Pasta', sub:'Vlees', tijd:90, personen:4, foto:'',
+   ingredienten:['250 g lasagnebladen','500 g rundergehakt','1 ui','2 teentjes knoflook','1 wortel','1 stengel bleekselderij','800 g tomatenblokjes (blik)','2 el tomatenpuree','1 el olijfolie','1 tl oregano','50 g boter','50 g bloem','600 ml melk','1 snufje nootmuskaat','150 g geraspte kaas','50 g Parmezaanse kaas'],
+   stappen:['Snijd ui, wortel en selderij heel fijn. Pers de knoflook.','Bak de groente 5 minuten in de olie.','Doe het gehakt erbij. Bak het rul.','Voeg tomatenpuree, tomatenblokjes en oregano toe.','Laat de saus 30 minuten zachtjes koken. Proef: peper en zout.','Verwarm de oven voor op 190 °C.','Witte saus: smelt de boter. Roer de bloem erdoor.','Giet de melk er beetje bij beetje bij. Roer steeds met een garde.','Laat de saus kort koken tot hij dik is. Doe er nootmuskaat bij.','Doe een laagje vleessaus in de ovenschaal.','Leg dan lasagnebladen, vleessaus en witte saus. Herhaal dit.','Eindig met witte saus. Strooi de kaas erover.','Bak de lasagne 35 tot 40 minuten.','Laat hem 10 minuten rusten onder aluminiumfolie.'],
+   notitie:'Je kunt de lasagne een dag van tevoren maken. Hij kan ook in de vriezer.'},
+  {id:'spinaziestamppot', titel:'Stamppot rauwe spinazie met spekjes', categorie:'AVG', sub:'Stamppot', tijd:35, personen:4, foto:'',
+   ingredienten:['1,2 kg kruimige aardappelen','600 g verse spinazie','150 g spekblokjes','3 bosuitjes','150 ml melk','25 g boter','1 snufje nootmuskaat','1 snufje peper en zout'],
+   stappen:['Schil de aardappelen. Kook ze in 20 minuten gaar.','Bak de spekjes krokant in een droge pan.','Was de spinazie. Snijd hem grof.','Snijd de bosuitjes in dunne ringen.','Verwarm de melk.','Giet de aardappelen af. Stamp ze fijn met melk en boter.','Schep de spinazie en bosui erdoor.','Verwarm de stamppot kort op laag vuur. De spinazie slinkt dan een beetje.','Breng op smaak met nootmuskaat, peper en zout.','Strooi de spekjes erover.'],
+   notitie:'Lekker met een gekookt ei of een gehaktbal.'},
+  {id:'curryworst', titel:'Curryworst', categorie:'Overige', sub:'Vlees', tijd:25, personen:4, foto:'',
+   ingredienten:['4 braadworsten (of barbecueworsten)','1 ui','35 g tomatenpuree','1 el olijfolie','125 g ketchup','2 el aceto balsamico','1 el honing','1 tl sojasaus','1/2 tl chilipoeder','1 el kerriepoeder (en een beetje extra)'],
+   stappen:['Grill de worsten in de oven of op de barbecue.','Snipper de ui. Bak de ui glazig in een beetje olijfolie.','Voeg de tomatenpuree toe. Blus af met een beetje water.','Voeg de ketchup, honing en aceto balsamico toe. Laat even doorkoken.','Breng de saus op smaak met sojasaus, chilipoeder en kerriepoeder.','Is de saus te dik? Doe er een klein beetje water bij.','Snijd de worsten in stukjes. Verdeel de saus over de worsten.','Strooi er nog wat kerriepoeder over.'],
+   notitie:'Lekker met friet of een kaiserbroodje.'},
+  {id:'boerenkool', titel:'Boerenkool stamppot', categorie:'AVG', sub:'Stamppot', tijd:40, personen:4, foto:'',
+   ingredienten:['1,5 kg kruimige aardappelen','500 g gesneden boerenkool','1 rookworst','150 ml warme melk','30 g boter','1 snufje peper en zout'],
+   stappen:['Schil de aardappelen. Snijd ze in stukken.','Kook de aardappelen 20 minuten. Leg de boerenkool er de laatste 10 minuten bovenop.','Verwarm de rookworst 10 minuten in heet water.','Giet alles af. Stamp het fijn met melk en boter.','Breng op smaak met peper en zout. Serveer met de worst.'],
+   notitie:'Lekker met spekjes of jus.'},
+  {id:'spaghetti-bolognese', titel:'Spaghetti bolognese', categorie:'Pasta', sub:'Vlees', tijd:35, personen:4, foto:'',
+   ingredienten:['400 g spaghetti','500 g rundergehakt','1 ui','2 teentjes knoflook','1 wortel','800 g tomatenblokjes (blik)','2 el tomatenpuree','1 tl Italiaanse kruiden','1 el olijfolie'],
+   stappen:['Snipper de ui. Pers de knoflook. Rasp de wortel.','Bak de ui en knoflook 3 minuten in olie.','Voeg het gehakt toe. Bak het rul.','Doe wortel, tomatenpuree, tomatenblokjes en kruiden erbij.','Laat de saus 20 minuten zachtjes pruttelen.','Kook ondertussen de spaghetti volgens de verpakking.'],
+   notitie:'Strooi er Parmezaanse kaas over.'},
+  {id:'zalm-oven', titel:'Zalm uit de oven met groenten', categorie:'AVG', sub:'Vis', tijd:30, personen:2, foto:'',
+   ingredienten:['2 zalmfilets','300 g krieltjes','1 courgette','1 rode paprika','1 citroen','2 el olijfolie','1 tl dille'],
+   stappen:['Verwarm de oven voor op 200 °C.','Halveer de krieltjes. Snijd de groenten in stukjes.','Meng krieltjes en groenten met olie, peper en zout op een bakplaat.','Bak 15 minuten in de oven.','Leg de zalm erop. Druppel citroen en strooi dille erover.','Bak nog 12 minuten.'],
+   notitie:''},
+  {id:'kip-kerrie', titel:'Kip kerrie met rijst', categorie:'Rijst', sub:'Kip', tijd:30, personen:4, foto:'',
+   ingredienten:['500 g kipfilet','300 g rijst','1 ui','1 rode paprika','2 el kerriepoeder','400 ml kokosmelk','1 el olie'],
+   stappen:['Kook de rijst volgens de verpakking.','Snijd de kip in blokjes. Snijd ui en paprika.','Bak de kip goudbruin in olie.','Voeg ui, paprika en kerrie toe. Bak 3 minuten.','Giet de kokosmelk erbij. Laat 10 minuten zachtjes koken.'],
+   notitie:''},
+  {id:'erwtensoep', titel:'Erwtensoep', categorie:'Overige', sub:'Vlees', tijd:150, personen:6, foto:'',
+   ingredienten:['500 g spliterwten','2 l water','1 rookworst','300 g speklappen','1 knolselderij','2 winterwortels','2 preien','2 uien','2 bouillonblokjes'],
+   stappen:['Spoel de spliterwten af.','Kook de erwten met de speklappen in het water. Laat 1 uur zachtjes koken.','Snijd de groenten in kleine stukjes.','Haal het spek eruit. Doe de groenten en bouillonblokjes in de pan.','Laat nog 1 uur zachtjes koken. Roer af en toe.','Verwarm de rookworst 10 minuten mee. Snijd worst en spek in plakjes.'],
+   notitie:'De dag erna is de soep nog lekkerder.'},
+];
+
+/* ---------- Opslag ---------- */
+const opslag = {
+  naam:'lokaal', db:null, fs:null,
+  async start(){
+    if (FIREBASE_CONFIG){
+      try{
+        const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+        const {initializeApp} = await import(V + 'firebase-app.js');
+        const fs = await import(V + 'firebase-firestore.js');
+        this.fs = fs; this.db = fs.getFirestore(initializeApp(FIREBASE_CONFIG)); this.naam = 'Firebase';
+        let eersteKeer = true;
+        fs.onSnapshot(fs.collection(this.db,'recepten'), async snap => {
+          recepten = snap.docs.map(d => ({id:d.id, ...d.data()}));
+          // lege database? zet de voorbeeldrecepten erin (alleen de allereerste keer)
+          if (eersteKeer && recepten.length === 0)
+            for (const v of VOORBEELD) await fs.setDoc(fs.doc(this.db,'recepten',v.id), v).catch(()=>{});
+          eersteKeer = false;
+          sorteer(); render();
+        }, e => { console.error(e); toast('Kan recepten niet laden'); });
+        return;
+      }catch(e){ console.error(e); toast('Firebase lukt niet, ik gebruik lokaal'); }
+    }
+    try{ recepten = JSON.parse(localStorage.getItem(LS_KEY)) || null; }catch{ recepten = null; }
+    if (!recepten){
+      // oude recepten meenemen naar de nieuwe indeling
+      let oud = null; try{ oud = JSON.parse(localStorage.getItem(OUDE_KEY)); }catch{}
+      if (Array.isArray(oud)){
+        recepten = oud.map(r => { const v = VOORBEELD.find(x => x.id === r.id); if (v) return structuredClone(v);
+          const [c,sb] = OMZET[r.categorie] || ['Overige','Vlees']; return {...r, categorie:c, sub:sb}; });
+        VOORBEELD.forEach(v => { if (!recepten.some(r => r.id === v.id)) recepten.push(structuredClone(v)); });
+      } else recepten = structuredClone(VOORBEELD);
+      this.bewaarLokaal();
+    }
+    // update: Vegetarisch eruit, Stamppot erin
+    if (!localStorage.getItem('receptenpilot_upd_stamppot')){
+      const stamp = ['boerenkool','hutspot','zuurkool','spinaziestamppot'];
+      recepten = recepten.filter(r => r.id !== 'groentecurry')
+        .map(r => stamp.includes(r.id) ? {...r, sub:'Stamppot'} : (r.sub === 'Vegetarisch' ? {...r, sub:'Vlees'} : r));
+      try{ const w = JSON.parse(localStorage.getItem(WEG_KEY)) || []; if (!w.includes('groentecurry')) w.push('groentecurry'); localStorage.setItem(WEG_KEY, JSON.stringify(w)); }catch{}
+      localStorage.setItem('receptenpilot_upd_stamppot','1'); this.bewaarLokaal();
+    }
+    // nieuwe voorbeeldrecepten toevoegen (niet de recepten die je zelf hebt verwijderd)
+    let weg = []; try{ weg = JSON.parse(localStorage.getItem(WEG_KEY)) || []; }catch{}
+    const erbij = VOORBEELD.filter(v => !recepten.some(r => r.id === v.id) && !weg.includes(v.id));
+    if (erbij.length){ recepten.push(...structuredClone(erbij)); this.bewaarLokaal(); }
+    sorteer();
+  },
+  bewaarLokaal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(recepten)); }catch{} },
+  async bewaar(r){
+    if (this.db){
+      try{ await this.fs.setDoc(this.fs.doc(this.db,'recepten',r.id), r); }catch(e){ toast('Opslaan lukt niet'); throw e; }
+      return;
+    }
+    const i = recepten.findIndex(x => x.id === r.id);
+    if (i >= 0) recepten[i] = r; else recepten.push(r);
+    sorteer(); this.bewaarLokaal();
+  },
+  async verwijder(id){
+    if (this.db){
+      try{ await this.fs.deleteDoc(this.fs.doc(this.db,'recepten',id)); }catch(e){ toast('Verwijderen lukt niet'); throw e; }
+      return;
+    }
+    recepten = recepten.filter(r => r.id !== id); this.bewaarLokaal();
+    try{ const w = JSON.parse(localStorage.getItem(WEG_KEY)) || []; w.push(id); localStorage.setItem(WEG_KEY, JSON.stringify(w)); }catch{}
+  }
+};
+const sorteer = () => recepten.sort((a,b) => a.titel.localeCompare(b.titel,'nl'));
+
+/* ---------- Hoeveelheden omrekenen ---------- */
+function getal(s){ s = s.replace(',', '.'); if (s.includes('/')){ const [a,b] = s.split('/'); return +a / +b; } return +s; }
+function mooi(n){
+  if (Math.abs(n - Math.round(n)) < 0.05) return String(Math.round(n));
+  const delen = {0.25:'¼',0.5:'½',0.75:'¾'}; const heel = Math.floor(n), rest = +(n-heel).toFixed(2);
+  if (delen[rest]) return (heel ? heel : '') + delen[rest];
+  return (Math.round(n*10)/10).toString().replace('.', ',');
+}
+function schaal(regel, f){
+  if (f === 1) return esc(regel);
+  const m = regel.match(/^\s*(\d+(?:[.,]\d+)?(?:\/\d+)?)(.*)$/);
+  if (!m) return esc(regel);
+  return '<b>' + mooi(getal(m[1]) * f) + '</b>' + esc(m[2]);
+}
+
+
+
+/* ---------- Zoeken: beste treffer bovenaan ---------- */
+function score(r, q){
+  const t = r.titel.toLowerCase();
+  if (t.startsWith(q)) return 100;
+  if (t.split(/[\s-]+/).some(w => w.startsWith(q))) return 80;
+  if (t.includes(q)) return 60;
+  if ([r.categorie, r.sub].join(' ').toLowerCase().includes(q)) return 40;
+  if ((r.ingredienten||[]).join(' ').toLowerCase().includes(q)) return 20;
+  if ((r.notitie||'').toLowerCase().includes(q)) return 10;
+  return 0;
+}
+function markeer(tekst, q){
+  if (!q) return esc(tekst);
+  const i = tekst.toLowerCase().indexOf(q);
+  if (i < 0) return esc(tekst);
+  return esc(tekst.slice(0,i)) + '<mark>' + esc(tekst.slice(i, i+q.length)) + '</mark>' + esc(tekst.slice(i+q.length));
+}
+/* ---------- Weergave ---------- */
+function render(){
+  const h = location.hash;
+  const app = $('#app');
+  $('#bron').textContent = opslag.naam === 'Firebase' ? 'Firebase' : 'lokaal';
+  const lijstScherm = !h || h === '#';
+  $('#subbalk').style.display = lijstScherm ? '' : 'none';
+  $('#fab').style.display = lijstScherm ? '' : 'none';
+  if (!lijstScherm) laatWakker(false);
+
+  if (h.startsWith('#r/')) return toonRecept(decodeURIComponent(h.slice(3)));
+  if (h === '#nieuw') return toonForm();
+  if (h.startsWith('#edit/')) return toonForm(decodeURIComponent(h.slice(6)));
+  toonLijst();
+  window.scrollTo(0,0);
+}
+
+function toonLijst(){
+  const tel = (c, sb) => recepten.filter(r => (c==='Alles'||r.categorie===c) && (sb==='Alles'||r.sub===sb)).length;
+  $('#chips').innerHTML =
+    ['Alles', ...CATEGORIEEN].map(c => `<button class="chip ${c===filterCat?'aan':''}" data-cat="${esc(c)}" ${CAT_UITLEG[c]?`title="${CAT_UITLEG[c]}"`:''}>${esc(c)} <small>${tel(c,'Alles')}</small></button>`).join('')
+    + `<div class="chips-break"></div>`
+    + ['Alles', ...SUBS].map(sb => `<button class="chip soort ${sb===filterSub?'aan':''}" data-sub="${esc(sb)}">${sb==='Alles'?'Alle soorten':esc(sb)} <small>${tel(filterCat,sb)}</small></button>`).join('')
+    + `<button class="chip soort snel ${alleenSnel?'aan':''}" data-snel="1">Snel (≤ 30 min)</button>`;
+  const q = zoekTekst.toLowerCase().trim();
+  const lijst = recepten.filter(r =>
+    (filterCat === 'Alles' || r.categorie === filterCat) &&
+    (filterSub === 'Alles' || r.sub === filterSub) &&
+    (!alleenSnel || (r.tijd && r.tijd <= 30)) &&
+    (!q || score(r, q) > 0));
+  if (q) lijst.sort((a,b) => score(b,q) - score(a,q) || a.titel.localeCompare(b.titel,'nl'));
+  const kop = [filterCat==='Alles'?'':filterCat, filterSub==='Alles'?'':filterSub.toLowerCase(), alleenSnel?'(snel)':''].filter(Boolean).join(' · ');
+  $('#app').innerHTML = `
+  <section class="paneel">
+    <div class="paneel-kop">
+      <h2>${kop ? esc(kop) : 'Wat eten we vanavond?'}</h2>
+      <button class="mini" id="exportKnop">Export</button>
+      <button class="mini" id="importKnop">Import</button>
+    </div>
+    ${lijst.length ? `<div class="lijst">${lijst.map(r => `
+      <a class="item" href="#r/${encodeURIComponent(r.id)}">
+        <span class="t"><b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(r.sub) : ''}</span></span>
+        <span class="tijd">${r.tijd ? r.tijd+' min' : ''}</span>
+      </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden.<br>Probeer een ander woord.</div>`}
+    <div class="totaal">Totaal: ${lijst.length} recept${lijst.length===1?'':'en'}</div>
+  </section>`;
+  $('#exportKnop').onclick = exporteer;
+  $('#importKnop').onclick = () => $('#importBestand').click();
+}
+
+function toonRecept(id){
+  const r = recepten.find(x => x.id === id);
+  if (!r){ $('#app').innerHTML = `<button class="terug" onclick="location.hash=''">← Terug</button><div class="paneel"><div class="leeg">Recept niet gevonden.</div></div>`; return; }
+  afgevinkt[id] ??= {i:new Set(), s:new Set()};
+  porties[id] ??= r.personen || 1;
+  const f = porties[id] / (r.personen || 1);
+  const A = afgevinkt[id];
+  const st = r.stappen || [];
+  const pct = st.length ? Math.round(A.s.size / st.length * 100) : 0;
+
+  $('#app').innerHTML = `
+  <button class="terug" onclick="location.hash=''">← Alle recepten</button>
+  <div class="detail">
+    <section class="paneel kaart">
+      ${r.foto ? `<img class="foto" src="${esc(r.foto)}" alt="">` : ''}
+      <div class="info">
+        <h1>${esc(r.titel)}</h1>
+        ${r.categorie ? `<span class="cat">${esc(r.categorie)}</span>` : ''}${r.sub ? `<span class="cat soort">${esc(r.sub)}</span>` : ''}
+      </div>
+      <div class="meta">
+        <div>${r.tijd||'?'} min</div>
+        <div class="pers"><button data-p="-1">−</button> <span>${porties[id]}</span> <button data-p="1">+</button> pers</div>
+      </div>
+      <div class="sectie">Ingrediënten</div>
+      <ul class="ingr">${(r.ingredienten||[]).map((g,i) => `
+        <li data-i="${i}" class="${A.i.has(i)?'af':''}"><span class="vink">✓</span><span>${schaal(g,f)}</span></li>`).join('')}
+      </ul>
+      ${r.notitie ? `<div class="notitie"><b>Tip:</b> ${esc(r.notitie)}</div>` : ''}
+    </section>
+
+    <section class="paneel">
+      <div class="paneel-kop"><h2>Bereiding</h2><span style="font-weight:800;color:var(--groen)">${A.s.size}/${st.length}</span></div>
+      <div class="voortgang"><div style="width:${pct}%"></div></div>
+      <ol class="stappen">${st.map((s,i) => `
+        <li data-s="${i}" class="${A.s.has(i)?'af':''}"><span class="nr">${A.s.has(i)?'✓':i+1}</span><span class="tx">${esc(s)}</span></li>`).join('')}
+      </ol>
+      ${pct === 100 ? `<div class="rij" style="font-weight:800;color:var(--groen)">Klaar! Eet smakelijk.</div>` : ''}
+      <div class="knoppen">
+        <button class="knop paars" id="wakker">${wakeLock ? 'Scherm blijft aan' : 'Scherm aan houden'}</button>
+        <button class="knop licht" id="reset">Opnieuw</button>
+        <button class="knop licht" onclick="window.print()">Print</button>
+        <button class="knop licht" onclick="location.hash='#edit/${encodeURIComponent(id)}'">Wijzig</button>
+      </div>
+    </section>
+  </div>`;
+
+  $('#app').querySelectorAll('.ingr li').forEach(li => li.onclick = () => { const i=+li.dataset.i; A.i.has(i)?A.i.delete(i):A.i.add(i); toonRecept(id); });
+  $('#app').querySelectorAll('.stappen li').forEach(li => li.onclick = () => { const i=+li.dataset.s; A.s.has(i)?A.s.delete(i):A.s.add(i); const y=scrollY; toonRecept(id); scrollTo(0,y); });
+  $('#app').querySelectorAll('.pers button').forEach(b => b.onclick = () => { porties[id] = Math.max(1, porties[id] + +b.dataset.p); toonRecept(id); });
+  $('#reset').onclick = () => { A.i.clear(); A.s.clear(); porties[id] = r.personen || 1; toonRecept(id); };
+  $('#wakker').onclick = () => laatWakker(!wakeLock, id);
+}
+
+function toonForm(id){
+  const r = id ? recepten.find(x => x.id === id) : null;
+  const v = r || {titel:'',categorie:'AVG',sub:'Vlees',tijd:'',personen:4,foto:'',ingredienten:[],stappen:[],notitie:''};
+  $('#app').innerHTML = `
+  <button class="terug" onclick="history.back()">← Terug</button>
+  <section class="paneel">
+    <div class="paneel-kop"><h2>${r ? 'Recept wijzigen' : 'Nieuw recept'}</h2></div>
+    <form class="form" id="form">
+      <label>Naam van het recept<input name="titel" required value="${esc(v.titel)}" placeholder="Bijv. Stamppot boerenkool"></label>
+      <div class="twee">
+        <label>Hoofdgroep<select name="categorie">${CATEGORIEEN.map(c => `<option ${c===v.categorie?'selected':''}>${c}</option>`).join('')}</select></label>
+        <label>Soort<select name="sub">${SUBS.map(c => `<option ${c===v.sub?'selected':''}>${c}</option>`).join('')}</select></label>
+      </div>
+      <div class="twee">
+        <label>Tijd (min)<input name="tijd" type="number" min="0" inputmode="numeric" value="${esc(v.tijd)}"></label>
+      </div>
+      <div class="twee">
+        <label>Personen<input name="personen" type="number" min="1" inputmode="numeric" value="${esc(v.personen)}"></label>
+      </div>
+      <label>Foto (link) <span class="hint">Mag leeg.</span><input name="foto" type="url" value="${esc(v.foto)}" placeholder="https://…"></label>
+      <label>Ingrediënten <span class="hint">Eén per regel. Begin met een getal, dan rekent de app mee. Bijv. "200 g bloem"</span>
+        <textarea name="ingredienten">${esc((v.ingredienten||[]).join('\n'))}</textarea></label>
+      <label>Stappen <span class="hint">Eén stap per regel.</span>
+        <textarea name="stappen" style="min-height:180px">${esc((v.stappen||[]).join('\n'))}</textarea></label>
+      <label>Notitie <span class="hint">Tip of opmerking (mag leeg).</span><input name="notitie" value="${esc(v.notitie)}"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="knop" type="submit">Opslaan</button>
+        ${r ? `<button class="knop rood" type="button" id="weg">Verwijderen</button>` : ''}
+      </div>
+    </form>
+  </section>`;
+
+  $('#form').onsubmit = async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    const regels = s => s.split('\n').map(x => x.trim()).filter(Boolean);
+    const nieuw = {
+      id: r ? r.id : (d.titel.toLowerCase().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'') || 'recept') + '-' + Date.now().toString(36),
+      titel:d.titel.trim(), categorie:d.categorie, sub:d.sub, tijd:+d.tijd||0, personen:+d.personen||1, foto:d.foto.trim(),
+      ingredienten:regels(d.ingredienten), stappen:regels(d.stappen), notitie:d.notitie.trim()
+    };
+    await opslag.bewaar(nieuw);
+    delete porties[nieuw.id];
+    toast('Opgeslagen ✓');
+    location.hash = '#r/' + encodeURIComponent(nieuw.id);
+  };
+  if (r) $('#weg').onclick = async () => {
+    if (!confirm(`"${r.titel}" echt verwijderen?`)) return;
+    await opslag.verwijder(r.id); toast('Verwijderd'); location.hash = '';
+  };
+}
+
+/* ---------- Extra's ---------- */
+async function laatWakker(aan, id){
+  try{
+    if (aan && 'wakeLock' in navigator){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.onrelease = () => wakeLock = null; toast('Scherm blijft aan'); }
+    else if (aan){ toast('Dit kan niet op dit toestel'); }
+    else if (wakeLock){ await wakeLock.release(); wakeLock = null; }
+  }catch{ toast('Dit kan niet op dit toestel'); }
+  if (id) toonRecept(id);
+}
+function exporteer(){
+  const blob = new Blob([JSON.stringify(recepten, null, 2)], {type:'application/json'});
+  const a = Object.assign(document.createElement('a'), {href:URL.createObjectURL(blob), download:'recepten.json'});
+  a.click(); URL.revokeObjectURL(a.href);
+}
+$('#importBestand').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try{
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) throw 0;
+    for (const r of data) if (r && r.id && r.titel) await opslag.bewaar(r);
+    toast(`${data.length} recepten geladen`); render();
+  }catch{ toast('Dit bestand klopt niet'); }
+  e.target.value = '';
+};
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('aan'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('aan'), 2000); }
+window.help = () => alert('Recepten-Pilot\n\n• Zoek op naam of ingrediënt.\n• Kies een hoofdgroep (Rijst, Pasta, AVG, Overige) en een soort (Vlees, Kip, Vis, Stamppot).\n• AVG = aardappelen, vlees/vis en groente.\n• Tik op een recept om het te openen.\n• Tik op een ingrediënt of stap om af te vinken.\n• Met + en − reken je om naar meer of minder personen.\n• Met de roze + maak je een nieuw recept.');
+
+/* ---------- Start ---------- */
+$('#zoek').addEventListener('input', e => { zoekTekst = e.target.value; toonLijst(); });
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.cat) filterCat = b.dataset.cat;
+  if (b.dataset.sub) filterSub = b.dataset.sub;
+  if (b.dataset.snel) alleenSnel = !alleenSnel;
+  toonLijst();
+});
+addEventListener('hashchange', render);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock === null) {/* opnieuw aanzetten kan via knop */} });
+await opslag.start();
+render();
+</script>
+</body>
+</html>

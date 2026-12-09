@@ -85,6 +85,9 @@ a.knop{text-decoration:none;display:inline-block}
 .plak .form{background:var(--groen-licht);padding-top:0}
 .uitleg{margin:0;padding-left:20px;font-size:.92rem}
 .uitleg li{margin-bottom:4px}
+.web-kop{width:100%;font-weight:800;color:var(--groen)}
+.web .paars{flex:1}
+.web-bewaar{width:100%}
 .plakrij{display:flex;gap:8px}
 .plakrij input{flex:1;min-width:0}
 .totaal{padding:11px 12px;border-top:1px solid var(--rand);background:#e3f1ea;font-weight:700}
@@ -183,7 +186,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '1.8';
+const VERSIE = '2.0';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
 const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje'];                 // soort (subrubriek)
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
@@ -209,6 +212,10 @@ const porties = {};   // per recept: aantal personen
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'babi-pangang', titel:'Babi pangang', categorie:'Rijst', sub:'Vlees', tijd:75, personen:4, foto:'', link:'https://brendakookt.nl/recepten/babi-pangang/',
+   ingredienten:['500 g hamlappen (in reepjes)','2 uien','4 teentjes knoflook','3 cm verse gember','140 g tomatenpuree (2 blikjes)','150 g sweet chilisaus','3 el ketjap manis','1 tl sambal (naar smaak)','1/2 citroen (het sap)','3 el rietsuiker','100 ml water','1 groentebouillonblokje','1 el olie','300 g atjar tjampoer (uitgelekt)','300 g rijst of bami'],
+   stappen:['Snipper de uien. Hak de knoflook fijn. Rasp de gember.','Snijd de hamlappen in reepjes.','Verwarm de olie in een stoofpan. Bak de ui en knoflook tot de ui glazig is.','Doe het vlees erbij. Bak het rondom bruin.','Voeg gember, tomatenpuree, sweet chilisaus, ketjap en sambal toe.','Doe er ook citroensap, rietsuiker, water en het bouillonblokje bij.','Roer alles goed door. Doe de deksel op de pan.','Laat het ongeveer 1 uur zachtjes stoven. Roer af en toe.','Kook ondertussen de rijst of bami.','Serveer met de atjar tjampoer.'],
+   notitie:'Bron: brendakookt.nl. Slowcooker: doe alles (zonder bakken) in de slowcooker, 1 uur op high en daarna 4 uur op low. Controleer de hoeveelheden via de link.'},
   {id:'pasta-pesto-kip', titel:'Pasta pesto met kip', categorie:'Pasta', sub:'Kip', tijd:25, personen:3, foto:'',
    ingredienten:['300 g pasta','400 g kipfilet (in stukjes)','4 el groene pesto','250 ml kookroom','250 g cherrytomaatjes','1 ui','1 scheutje olijfolie','60 g pijnboompitten','1 handje rucola','1 snufje peper en zout'],
    stappen:['Zet water op voor de pasta.','Rooster de pijnboompitten kort in een droge pan. Zet ze apart.','Snipper de ui. Bak de ui zacht in een beetje olijfolie.','Doe de kip erbij. Bak de kip ongeveer 5 minuten.','Kook ondertussen de pasta gaar.','Halveer de tomaatjes.','Roer de pesto en de kookroom door de kip.','Proef. Doe er peper en zout bij als het nodig is.','Laat de saus een paar minuten zachtjes koken.','Giet de pasta af. Doe de pasta en de tomaatjes in de pan.','Warm alles nog 1 minuut door.','Serveer met rucola en pijnboompitten. Strooi er eventueel kaas over.'],
@@ -431,11 +438,13 @@ function toonLijst(){
       <a class="item" href="#r/${encodeURIComponent(r.id)}">
         <span class="t"><b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(r.sub) : ''}</span></span>
         <span class="tijd">${r.tijd ? r.tijd+' min' : ''}</span>
-      </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden in de app.<br>Zoek verder op Leuke Recepten met de knop hieronder.</div>`}
+      </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden in de app.<br>Zoek verder op Leuke Recepten of Brenda Kookt met de knoppen hieronder.</div>`}
     <div class="totaal">Totaal: ${lijst.length} recept${lijst.length===1?'':'en'}</div>
     <div class="web">
-      <a class="knop paars" href="https://www.leukerecepten.nl/?s=${encodeURIComponent(zoekTekst.trim())}" target="_blank" rel="noopener">${q ? 'Zoek "' + esc(zoekTekst.trim()) + '" op Leuke Recepten' : 'Zoek op Leuke Recepten'}</a>
-      <a class="knop licht" href="#web">Recept van internet bewaren</a>
+      <div class="web-kop">${q ? 'Zoek "' + esc(zoekTekst.trim()) + '" op:' : 'Zoek op internet:'}</div>
+      <a class="knop paars" href="https://www.leukerecepten.nl/?s=${encodeURIComponent(zoekTekst.trim())}" target="_blank" rel="noopener">Leuke Recepten</a>
+      <a class="knop paars" href="https://brendakookt.nl/?s=${encodeURIComponent(zoekTekst.trim())}" target="_blank" rel="noopener">Brenda Kookt</a>
+      <a class="knop licht web-bewaar" href="#web">Recept van internet bewaren</a>
     </div>
   </section>`;
   $('#exportKnop').onclick = exporteer;
@@ -514,7 +523,7 @@ function toonForm(id, web){
       <summary>Recept van internet? Plak het hier</summary>
       <div class="form">
         <ol class="uitleg">
-          <li>Open het recept op Leuke Recepten (of een andere site).</li>
+          <li>Open het recept op Leuke Recepten, Brenda Kookt of een andere site.</li>
           <li>Tik op <b>Delen</b> en kies <b>Kopiëren</b> (of <b>Link kopiëren</b>). Tik hieronder op <b>Plak</b>.</li>
           <li>Selecteer de tekst van het recept: van <b>Ingrediënten</b> tot het einde van de <b>Bereiding</b>. Kopieer en plak hieronder.</li>
           <li>Klik <b>Vul formulier in</b>. Controleer alles en klik <b>Opslaan</b>.</li>

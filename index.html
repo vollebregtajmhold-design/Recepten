@@ -85,6 +85,8 @@ a.knop{text-decoration:none;display:inline-block}
 .plak .form{background:var(--groen-licht);padding-top:0}
 .uitleg{margin:0;padding-left:20px;font-size:.92rem}
 .uitleg li{margin-bottom:4px}
+.plakrij{display:flex;gap:8px}
+.plakrij input{flex:1;min-width:0}
 .totaal{padding:11px 12px;border-top:1px solid var(--rand);background:#e3f1ea;font-weight:700}
 
 
@@ -181,7 +183,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '1.6';
+const VERSIE = '1.8';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
 const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje'];                 // soort (subrubriek)
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
@@ -483,6 +485,7 @@ function toonRecept(id){
         <button class="knop licht" id="reset">Opnieuw</button>
         <button class="knop licht" onclick="window.print()">Print</button>
         <button class="knop licht" onclick="location.hash='#edit/${encodeURIComponent(id)}'">Wijzig</button>
+        <button class="knop rood" id="verwijder">Verwijderen</button>
       </div>
     </section>
   </div>`;
@@ -492,6 +495,11 @@ function toonRecept(id){
   $('#app').querySelectorAll('.pers button').forEach(b => b.onclick = () => { porties[id] = Math.max(1, porties[id] + +b.dataset.p); toonRecept(id); });
   $('#reset').onclick = () => { A.i.clear(); A.s.clear(); porties[id] = r.personen || 1; toonRecept(id); };
   $('#wakker').onclick = () => laatWakker(!wakeLock, id);
+  $('#verwijder').onclick = async () => {
+    if (!confirm(`Wil je "${r.titel}" verwijderen?`)) return;
+    try{ await opslag.verwijder(id); }catch{ return; }
+    toast('Recept verwijderd'); location.hash = '';
+  };
 }
 
 function toonForm(id, web){
@@ -507,12 +515,14 @@ function toonForm(id, web){
       <div class="form">
         <ol class="uitleg">
           <li>Open het recept op Leuke Recepten (of een andere site).</li>
-          <li>Kopieer de link (adresbalk of <b>Delen → Link kopiëren</b>). Plak hem hieronder.</li>
+          <li>Tik op <b>Delen</b> en kies <b>Kopiëren</b> (of <b>Link kopiëren</b>). Tik hieronder op <b>Plak</b>.</li>
           <li>Selecteer de tekst van het recept: van <b>Ingrediënten</b> tot het einde van de <b>Bereiding</b>. Kopieer en plak hieronder.</li>
           <li>Klik <b>Vul formulier in</b>. Controleer alles en klik <b>Opslaan</b>.</li>
         </ol>
-        <label>Link naar het recept<input id="plakLink" type="url" inputmode="url" placeholder="https://www.leukerecepten.nl/recepten/…"></label>
-        <label>Tekst van het recept <span class="hint">Mag ook leeg: dan bewaar je alleen de link.</span><textarea id="plakTekst" placeholder="Plak hier de ingrediënten en de bereiding…"></textarea></label>
+        <label>Link naar het recept
+          <span class="plakrij"><input id="plakLink" type="url" inputmode="url" placeholder="https://www.leukerecepten.nl/recepten/…"><button class="knop" type="button" id="plakLinkKnop">Plak</button></span></label>
+        <label>Tekst van het recept <span class="hint">Mag ook leeg: dan bewaar je alleen de link.</span><textarea id="plakTekst" placeholder="Plak hier de ingrediënten en de bereiding…"></textarea>
+          <button class="knop licht" type="button" id="plakTekstKnop" style="justify-self:start">Plak tekst</button></label>
         <button class="knop paars" type="button" id="vulIn">Vul formulier in</button>
       </div>
     </details>`}
@@ -554,6 +564,21 @@ function toonForm(id, web){
     toast('Opgeslagen ✓');
     location.hash = '#r/' + encodeURIComponent(nieuw.id);
   };
+  if (!r){
+    const plak = async (veld, alleenLink) => {
+      try{
+        let t = (await navigator.clipboard.readText()).trim();
+        if (alleenLink){ const m = t.match(/https?:\/\/\S+/); if (!m){ toast('Geen link gevonden. Kopieer eerst de link.'); return; } t = m[0]; }
+        $(veld).value = t; toast('Geplakt');
+        if (alleenLink) $('#vulIn').click();
+      }catch{ toast('Plakken lukt niet. Houd lang in het vak gedrukt en kies Plakken.'); $(veld).focus(); }
+    };
+    $('#plakLinkKnop').onclick = () => plak('#plakLink', true);
+    $('#plakTekstKnop').onclick = () => plak('#plakTekst', false);
+    // gedeeld vanuit een andere app (Android)
+    const gedeeld = sessionStorage.getItem('gedeeldeLink');
+    if (gedeeld){ sessionStorage.removeItem('gedeeldeLink'); $('#plakLink').value = gedeeld; setTimeout(() => $('#vulIn').click(), 0); }
+  }
   if (!r) $('#vulIn').onclick = () => {
     const link = $('#plakLink').value.trim(), tekst = $('#plakTekst').value;
     if (!link && !tekst.trim()){ toast('Plak eerst een link of tekst'); return; }
@@ -566,8 +591,8 @@ function toonForm(id, web){
     if (g.tijd) f.tijd.value = g.tijd;
     const bron = link ? new URL(link).hostname.replace(/^www\./,'') : '';
     if (bron && !f.notitie.value) f.notitie.value = 'Bron: ' + bron + '.';
-    $('.plak').open = false;
-    toast(g.ingredienten.length || g.stappen.length ? 'Ingevuld. Controleer alles.' : 'Alleen de link en naam ingevuld');
+    if (g.ingredienten.length || g.stappen.length) $('.plak').open = false;
+    toast(g.ingredienten.length || g.stappen.length ? 'Ingevuld. Controleer alles.' : 'Link en naam ingevuld. Plak ook de tekst, of tik Opslaan.');
     f.titel.focus();
   };
   if (r) $('#weg').onclick = async () => {
@@ -642,6 +667,13 @@ function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add(
 window.help = () => alert('Recepten-Pilot\n\n• Zoek op naam of ingrediënt.\n• Kies een hoofdgroep (Rijst, Pasta, AVG, Overige) en een soort (Vlees, Kip, Vis, Stamppot, Toetje).\n• AVG = aardappelen, vlees/vis en groente.\n• Tik op een recept om het te openen.\n• Tik op een ingrediënt of stap om af te vinken.\n• Met + en − reken je om naar meer of minder personen.\n• Met de roze + maak je een nieuw recept.');
 
 /* ---------- Start ---------- */
+(() => {   // recept gedeeld via Android "Delen"
+  const q = new URLSearchParams(location.search);
+  const t = [q.get('url'), q.get('text'), q.get('title')].filter(Boolean).join(' ');
+  const m = t.match(/https?:\/\/\S+/);
+  if (m){ sessionStorage.setItem('gedeeldeLink', m[0]); history.replaceState(null, '', location.pathname + '#web'); }
+})();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#versieNr').textContent = 'versie ' + VERSIE;
 $('#zoek').addEventListener('input', e => { zoekTekst = e.target.value; toonLijst(); });
 $('#chips').addEventListener('click', e => {

@@ -186,7 +186,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '2.0';
+const VERSIE = '2.1';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
 const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje'];                 // soort (subrubriek)
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
@@ -443,7 +443,7 @@ function toonLijst(){
     <div class="web">
       <div class="web-kop">${q ? 'Zoek "' + esc(zoekTekst.trim()) + '" op:' : 'Zoek op internet:'}</div>
       <a class="knop paars" href="https://www.leukerecepten.nl/?s=${encodeURIComponent(zoekTekst.trim())}" target="_blank" rel="noopener">Leuke Recepten</a>
-      <a class="knop paars" href="https://brendakookt.nl/?s=${encodeURIComponent(zoekTekst.trim())}" target="_blank" rel="noopener">Brenda Kookt</a>
+      <a class="knop paars" href="https://brendakookt.nl/recepten/" target="_blank" rel="noopener">Brenda Kookt</a>
       <a class="knop licht web-bewaar" href="#web">Recept van internet bewaren</a>
     </div>
   </section>`;

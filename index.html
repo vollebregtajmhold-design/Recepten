@@ -32,7 +32,9 @@ a{color:inherit}
 .top{background:var(--paars);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-top)) ;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
 .logo{font-weight:900;font-size:1.35rem;letter-spacing:.2px;text-decoration:none;line-height:1.05}
 .logo small{display:block;font-weight:700;font-style:italic;font-size:.72rem;opacity:.85}
-.versie{font-size:.8rem;opacity:.8;margin-left:auto}
+.versie{font-size:.72rem;opacity:.8;margin-left:auto;text-align:right;line-height:1.2}
+.versie span{display:block;white-space:nowrap}
+.logo{white-space:nowrap}
 .btn-rond{width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:var(--groen);font-weight:900;cursor:pointer;display:grid;place-items:center;font-size:1rem}
 .btn-geel{background:#fff4a8;border-radius:8px;width:38px}
 
@@ -75,6 +77,14 @@ main{max-width:1150px;margin:0 auto;padding:16px 14px 100px}
 .item .t span{color:var(--tekst);font-weight:600}
 .item .m{font-size:.85rem;color:var(--grijs)}
 .leeg{padding:22px 14px;text-align:center;color:var(--grijs)}
+.web{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-top:1px solid var(--rand);background:var(--creme)}
+.web .knop{text-decoration:none;text-align:center}
+a.knop{text-decoration:none;display:inline-block}
+.plak{border-bottom:1px solid var(--rand);background:var(--groen-licht)}
+.plak summary{padding:12px 14px;font-weight:800;color:var(--paars);cursor:pointer}
+.plak .form{background:var(--groen-licht);padding-top:0}
+.uitleg{margin:0;padding-left:20px;font-size:.92rem}
+.uitleg li{margin-bottom:4px}
 .totaal{padding:11px 12px;border-top:1px solid var(--rand);background:#e3f1ea;font-weight:700}
 
 
@@ -133,7 +143,7 @@ li.af .vink{background:var(--groen)}
 
 <header class="top">
   <a class="logo" href="#">Recepten-Pilot™<small>avondeten · zoeken · koken</small></a>
-  <span class="versie" id="bron">lokaal</span>
+  <span class="versie"><span id="versieNr"></span><span id="bron">lokaal</span></span>
   <button class="btn-rond" title="Help" onclick="help()">?</button>
   <button class="btn-rond btn-geel" title="Nieuw recept" onclick="location.hash='#nieuw'">+</button>
 </header>
@@ -170,8 +180,10 @@ const FIREBASE_CONFIG = {
 };
 */
 
+/* Versienummer: wordt bij elke nieuwe versie opgehoogd */
+const VERSIE = '1.6';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
-const SUBS = ['Vlees','Kip','Vis','Stamppot'];                 // soort (subrubriek)
+const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje'];                 // soort (subrubriek)
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
 const LS_KEY = 'receptenpilot_v2';
 const OUDE_KEY = 'receptenpilot_v1';
@@ -195,6 +207,26 @@ const porties = {};   // per recept: aantal personen
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'pasta-pesto-kip', titel:'Pasta pesto met kip', categorie:'Pasta', sub:'Kip', tijd:25, personen:3, foto:'',
+   ingredienten:['300 g pasta','400 g kipfilet (in stukjes)','4 el groene pesto','250 ml kookroom','250 g cherrytomaatjes','1 ui','1 scheutje olijfolie','60 g pijnboompitten','1 handje rucola','1 snufje peper en zout'],
+   stappen:['Zet water op voor de pasta.','Rooster de pijnboompitten kort in een droge pan. Zet ze apart.','Snipper de ui. Bak de ui zacht in een beetje olijfolie.','Doe de kip erbij. Bak de kip ongeveer 5 minuten.','Kook ondertussen de pasta gaar.','Halveer de tomaatjes.','Roer de pesto en de kookroom door de kip.','Proef. Doe er peper en zout bij als het nodig is.','Laat de saus een paar minuten zachtjes koken.','Giet de pasta af. Doe de pasta en de tomaatjes in de pan.','Warm alles nog 1 minuut door.','Serveer met rucola en pijnboompitten. Strooi er eventueel kaas over.'],
+   notitie:'Bron: leukerecepten.nl. Pijnboompitten zijn duur: walnoten of zonnebloempitten kan ook. Ook lekker met courgette, champignons of spinazie.'},
+  {id:'shoarma-ovenschotel', titel:'Shoarma ovenschotel met aardappelschijfjes', categorie:'AVG', sub:'Vlees', tijd:45, personen:4, foto:'',
+   ingredienten:['350 g shoarma (of vegetarische shoarma)','800 g aardappelschijfjes (voorgekookt)','2 puntpaprika\'s','200 g prei (in ringen)','250 g champignons','1 ui','4 teentjes knoflook','2 tl shoarmakruiden','75 g geraspte kaas','1 el olie (om te bakken)','een beetje olie of boter (om in te vetten)'],
+   stappen:['Verwarm de oven voor op 200 °C. Vet een ovenschaal in.','Snipper de ui. Hak de knoflook fijn.','Snijd de paprika en de champignons in stukjes.','Bak de shoarma 4 à 5 minuten bruin in een beetje olie.','Doe de ui en knoflook erbij. Bak kort mee.','Voeg de champignons en paprika toe. Bak tot ze zacht zijn.','Roer de prei en de shoarmakruiden erdoor. Bak 1 minuut.','Schep alles in de ovenschaal.','Leg de aardappelschijfjes erover.','Strooi de kaas erop.','Bak de schotel 25 à 30 minuten tot hij goudbruin is. Prik met een vork: de aardappel moet zacht zijn.','Laat de schotel 5 minuten rusten.'],
+   notitie:'Bron: leukerecepten.nl. Dikke rauwe aardappelschijfjes? Kook ze eerst 5 minuten. Lekker met knoflooksaus.'},
+  {id:'witlof-ovenschotel', titel:'Witlof ovenschotel', categorie:'AVG', sub:'Vlees', tijd:60, personen:3, foto:'',
+   ingredienten:['3 grote stronken witlof','600 g kruimige aardappelen','30 g boter','250 g crème fraîche','1 scheutje melk','6 plakken ham','1 handje geraspte kaas','1 bosje verse bieslook','1 snufje peper en zout'],
+   stappen:['Schil de aardappelen. Kook ze ongeveer 15 minuten gaar.','Giet de aardappelen af. Stamp ze fijn.','Knip de bieslook fijn.','Roer crème fraîche, boter, melk, bieslook, peper en zout door de puree.','Verdeel de puree in een ovenschaal.','Verwarm de oven voor op 200 °C.','Snijd de witlof in de lengte doormidden. Haal eventueel het bittere kontje eruit.','Kook de witlof 3 minuten. Laat hem heel goed uitlekken.','Rol elke halve witlof in een plak ham.','Leg de witlof op de puree.','Strooi er flink kaas over.','Bak de schotel ongeveer 25 minuten in de oven.','Wil je een krokant korstje? Zet hem nog een paar minuten onder de grill. Let op: de kaas verbrandt snel.'],
+   notitie:'Bron: leukerecepten.nl. Laat de witlof goed uitlekken, anders wordt de schotel waterig. Te natte puree? Gebruik dan 125 g crème fraîche.'},
+  {id:'preischotel', titel:'Preischotel uit de oven', categorie:'AVG', sub:'Vlees', tijd:60, personen:3, foto:'',
+   ingredienten:['400 g prei','600 g aardappelpuree','200 g gehakt','75 g oude kaas (geraspt)','1 ui','1 teentje knoflook','125 g wortel','3 el tomatenpuree','1 snufje paprikapoeder','1 snufje kerriepoeder','1 snufje chilipoeder (als je wilt)','1 snufje peper en zout','1 el olie of boter'],
+   stappen:['Verwarm de oven voor op 180 °C.','Snipper de ui. Hak de knoflook fijn.','Snijd de wortel in kleine stukjes. Snijd de prei in ringen.','Bak de ui, knoflook en wortel een paar minuten in olie of boter.','Doe het gehakt erbij. Bak het rul.','Voeg de prei, de kruiden, peper en zout toe. Bak even mee.','Roer de tomatenpuree erdoor met een scheutje water.','Laat het koken tot bijna al het vocht weg is.','Vet een ovenschaal in (ongeveer 17 x 24 cm).','Schep het gehaktmengsel in de schaal.','Verdeel de aardappelpuree erover. Strooi de kaas erop.','Bak de schotel ongeveer 35 minuten in de oven.','Laat de schotel 5 minuten rusten. Dan wordt hij minder waterig.'],
+   notitie:'Bron: leukerecepten.nl. Zelfgemaakte puree is het lekkerst. Kan ook met kipgehakt, vegetarisch gehakt of zoete-aardappelpuree.'},
+  {id:'tiramisu', titel:'Tiramisu', categorie:'Overige', sub:'Toetje', tijd:35, personen:4, foto:'',
+   ingredienten:['3 verse eieren','40 g suiker','250 g mascarpone','20 lange vingers','1 kopje sterke koffie (afgekoeld)','1 scheutje marsala (wijn)','3 el cacaopoeder'],
+   stappen:['Zet de koffie. Laat de koffie afkoelen.','Splits de eieren. Let op: er mag geen eigeel bij het eiwit komen.','Klop het eigeel met de suiker tot een lichte, luchtige massa.','Roer de mascarpone erdoor.','Klop het eiwit stijf in een schone kom.','Spatel het eiwit voorzichtig door het mascarponemengsel.','Meng de koffie met de marsala in een diep bord.','Doop de helft van de lange vingers kort in de koffie. Leg ze in de schaal.','Verdeel de helft van het mascarponemengsel erover.','Doop de rest van de lange vingers. Leg ze erop.','Verdeel de rest van het mascarponemengsel erover.','Strooi de cacao erover met een klein zeefje.','Zet de tiramisu minstens 3 uur in de koelkast. Een nacht is nog beter.'],
+   notitie:'Bron: leukerecepten.nl. Schaal van ongeveer 20 x 14 cm. Er zit rauw ei en alcohol in: niet geschikt voor zwangeren en kinderen. Kan ook met amaretto of Baileys.'},
   {id:'rollade-oven', titel:'Gevulde rollade uit de oven', categorie:'AVG', sub:'Vlees', tijd:70, personen:4, foto:'',
    ingredienten:['600 g varkensfricandeau of varkensfilet (1 stuk)','1 grote appel','75 g gedroogde cranberry\'s','50 g walnoten (grof gehakt)','3 el paneermeel','1 tl tijm','1 klontje boter','1 snufje peper en zout'],
    stappen:['Haal het vlees 30 minuten van tevoren uit de koelkast.','Verwarm de oven voor op 170 °C.','Snijd de appel in kleine blokjes. Meng met cranberry\'s, walnoten en paneermeel.','Snijd het vlees in de lengte open. Niet helemaal doorsnijden! Klap het open als een boek.','Maak het vlees wat platter, bijvoorbeeld met een deegroller.','Strooi peper, zout en tijm op het vlees.','Verdeel de vulling over het vlees. Laat aan één kant een paar cm vrij.','Rol het vlees strak op. Bind het om de 2 cm vast met rolladetouw.','Bak de rollade 5 minuten rondom bruin in de boter.','Leg de rollade in een ovenschaal. Giet het bakvet erover.','Bak de rollade ongeveer 40 minuten in de oven. Schep af en toe bakvet over het vlees.','Meet na 35 minuten met een vleesthermometer. Het midden moet 70 °C zijn.','Laat de rollade 10 minuten rusten onder aluminiumfolie.','Haal het touw eraf. Snijd de rollade in plakken.'],
@@ -365,6 +397,7 @@ function render(){
 
   if (h.startsWith('#r/')) return toonRecept(decodeURIComponent(h.slice(3)));
   if (h === '#nieuw') return toonForm();
+  if (h === '#web') return toonForm(null, true);
   if (h.startsWith('#edit/')) return toonForm(decodeURIComponent(h.slice(6)));
   toonLijst();
   window.scrollTo(0,0);
@@ -396,8 +429,12 @@ function toonLijst(){
       <a class="item" href="#r/${encodeURIComponent(r.id)}">
         <span class="t"><b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(r.sub) : ''}</span></span>
         <span class="tijd">${r.tijd ? r.tijd+' min' : ''}</span>
-      </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden.<br>Probeer een ander woord.</div>`}
+      </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden in de app.<br>Zoek verder op Leuke Recepten met de knop hieronder.</div>`}
     <div class="totaal">Totaal: ${lijst.length} recept${lijst.length===1?'':'en'}</div>
+    <div class="web">
+      <a class="knop paars" href="https://www.leukerecepten.nl/?s=${encodeURIComponent(zoekTekst.trim())}" target="_blank" rel="noopener">${q ? 'Zoek "' + esc(zoekTekst.trim()) + '" op Leuke Recepten' : 'Zoek op Leuke Recepten'}</a>
+      <a class="knop licht" href="#web">Recept van internet bewaren</a>
+    </div>
   </section>`;
   $('#exportKnop').onclick = exporteer;
   $('#importKnop').onclick = () => $('#importBestand').click();
@@ -431,6 +468,7 @@ function toonRecept(id){
         <li data-i="${i}" class="${A.i.has(i)?'af':''}"><span class="vink">✓</span><span>${schaal(g,f)}</span></li>`).join('')}
       </ul>
       ${r.notitie ? `<div class="notitie"><b>Tip:</b> ${esc(r.notitie)}</div>` : ''}
+      ${r.link ? `<div class="knoppen"><a class="knop paars" href="${esc(r.link)}" target="_blank" rel="noopener">Bekijk origineel recept</a></div>` : ''}
     </section>
 
     <section class="paneel">
@@ -456,13 +494,28 @@ function toonRecept(id){
   $('#wakker').onclick = () => laatWakker(!wakeLock, id);
 }
 
-function toonForm(id){
+function toonForm(id, web){
   const r = id ? recepten.find(x => x.id === id) : null;
-  const v = r || {titel:'',categorie:'AVG',sub:'Vlees',tijd:'',personen:4,foto:'',ingredienten:[],stappen:[],notitie:''};
+  const v = r || {titel:'',categorie:'AVG',sub:'Vlees',tijd:'',personen:4,foto:'',link:'',ingredienten:[],stappen:[],notitie:''};
   $('#app').innerHTML = `
   <button class="terug" onclick="history.back()">← Terug</button>
   <section class="paneel">
-    <div class="paneel-kop"><h2>${r ? 'Recept wijzigen' : 'Nieuw recept'}</h2></div>
+    <div class="paneel-kop"><h2>${r ? 'Recept wijzigen' : web ? 'Recept van internet bewaren' : 'Nieuw recept'}</h2></div>
+    ${r ? '' : `
+    <details class="plak" ${web ? 'open' : ''}>
+      <summary>Recept van internet? Plak het hier</summary>
+      <div class="form">
+        <ol class="uitleg">
+          <li>Open het recept op Leuke Recepten (of een andere site).</li>
+          <li>Kopieer de link (adresbalk of <b>Delen → Link kopiëren</b>). Plak hem hieronder.</li>
+          <li>Selecteer de tekst van het recept: van <b>Ingrediënten</b> tot het einde van de <b>Bereiding</b>. Kopieer en plak hieronder.</li>
+          <li>Klik <b>Vul formulier in</b>. Controleer alles en klik <b>Opslaan</b>.</li>
+        </ol>
+        <label>Link naar het recept<input id="plakLink" type="url" inputmode="url" placeholder="https://www.leukerecepten.nl/recepten/…"></label>
+        <label>Tekst van het recept <span class="hint">Mag ook leeg: dan bewaar je alleen de link.</span><textarea id="plakTekst" placeholder="Plak hier de ingrediënten en de bereiding…"></textarea></label>
+        <button class="knop paars" type="button" id="vulIn">Vul formulier in</button>
+      </div>
+    </details>`}
     <form class="form" id="form">
       <label>Naam van het recept<input name="titel" required value="${esc(v.titel)}" placeholder="Bijv. Stamppot boerenkool"></label>
       <div class="twee">
@@ -471,10 +524,9 @@ function toonForm(id){
       </div>
       <div class="twee">
         <label>Tijd (min)<input name="tijd" type="number" min="0" inputmode="numeric" value="${esc(v.tijd)}"></label>
-      </div>
-      <div class="twee">
         <label>Personen<input name="personen" type="number" min="1" inputmode="numeric" value="${esc(v.personen)}"></label>
       </div>
+      <label>Link naar origineel recept <span class="hint">Mag leeg.</span><input name="link" type="url" value="${esc(v.link||'')}" placeholder="https://…"></label>
       <label>Foto (link) <span class="hint">Mag leeg.</span><input name="foto" type="url" value="${esc(v.foto)}" placeholder="https://…"></label>
       <label>Ingrediënten <span class="hint">Eén per regel. Begin met een getal, dan rekent de app mee. Bijv. "200 g bloem"</span>
         <textarea name="ingredienten">${esc((v.ingredienten||[]).join('\n'))}</textarea></label>
@@ -494,7 +546,7 @@ function toonForm(id){
     const regels = s => s.split('\n').map(x => x.trim()).filter(Boolean);
     const nieuw = {
       id: r ? r.id : (d.titel.toLowerCase().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'') || 'recept') + '-' + Date.now().toString(36),
-      titel:d.titel.trim(), categorie:d.categorie, sub:d.sub, tijd:+d.tijd||0, personen:+d.personen||1, foto:d.foto.trim(),
+      titel:d.titel.trim(), categorie:d.categorie, sub:d.sub, tijd:+d.tijd||0, personen:+d.personen||1, foto:d.foto.trim(), link:(d.link||'').trim(),
       ingredienten:regels(d.ingredienten), stappen:regels(d.stappen), notitie:d.notitie.trim()
     };
     await opslag.bewaar(nieuw);
@@ -502,12 +554,66 @@ function toonForm(id){
     toast('Opgeslagen ✓');
     location.hash = '#r/' + encodeURIComponent(nieuw.id);
   };
+  if (!r) $('#vulIn').onclick = () => {
+    const link = $('#plakLink').value.trim(), tekst = $('#plakTekst').value;
+    if (!link && !tekst.trim()){ toast('Plak eerst een link of tekst'); return; }
+    const g = leesRecept(tekst, link), f = $('#form');
+    if (g.titel) f.titel.value = g.titel;
+    if (link) f.link.value = link;
+    if (g.ingredienten.length) f.ingredienten.value = g.ingredienten.join('\n');
+    if (g.stappen.length) f.stappen.value = g.stappen.join('\n');
+    if (g.personen) f.personen.value = g.personen;
+    if (g.tijd) f.tijd.value = g.tijd;
+    const bron = link ? new URL(link).hostname.replace(/^www\./,'') : '';
+    if (bron && !f.notitie.value) f.notitie.value = 'Bron: ' + bron + '.';
+    $('.plak').open = false;
+    toast(g.ingredienten.length || g.stappen.length ? 'Ingevuld. Controleer alles.' : 'Alleen de link en naam ingevuld');
+    f.titel.focus();
+  };
   if (r) $('#weg').onclick = async () => {
     if (!confirm(`"${r.titel}" echt verwijderen?`)) return;
     await opslag.verwijder(r.id); toast('Verwijderd'); location.hash = '';
   };
 }
 
+
+/* ---------- Geplakte recepttekst omzetten ---------- */
+function leesRecept(tekst, link){
+  const regels = (tekst||'').split(/\r?\n/).map(x => x.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const kop = x => x.replace(/[:\-–].*$/,'').trim().toLowerCase();
+  const isIngr = x => /^ingredi[eë]nt(en)?\b/i.test(x) && x.length < 60;
+  const isBer = x => /^(bereiding|bereidingswijze|werkwijze|instructies|zo maak je het)\b/i.test(x) && x.length < 60;
+  const isStop = x => /^(voedingswaarde|beoordeling|reviews?|reacties|benodigdheden|materialen|serveer met|tips?\b|bewaartip|deel dit|gerelateerde|meer recepten|lees ook|nutri)/i.test(x) && x.length < 60;
+  const schoon = x => x.replace(/^([-•*▢☐✓]|\d+[.)])\s*/,'').trim();
+  let iI = regels.findIndex(isIngr), iB = regels.findIndex((x,i) => i > iI && isBer(x));
+  const ingr = [], stap = [];
+  if (iI >= 0){
+    for (let i = iI+1; i < (iB > 0 ? iB : regels.length); i++){
+      const x = regels[i];
+      if (isStop(x)) break;
+      if (/^voor\s+\d+\s*(personen|pers)/i.test(x) || /^aantal personen/i.test(x)) continue;
+      if (x.length < 120) ingr.push(schoon(x));
+    }
+  }
+  if (iB >= 0){
+    for (let i = iB+1; i < regels.length; i++){
+      const x = regels[i];
+      if (isStop(x) || isIngr(x)) break;
+      const sx = schoon(x); if (sx.length > 2) stap.push(sx);
+    }
+  }
+  // geen kopjes gevonden? dan: korte regels = ingrediënten, lange = stappen
+  if (iI < 0 && iB < 0) regels.forEach(x => (x.length < 60 ? ingr : stap).push(schoon(x)));
+  const alles = regels.join(' ');
+  const p = alles.match(/(\d+)\s*(personen|pers\b|porties)/i);
+  let tijd = 0; const tr = regels.find(x => /^\d+\s*(m|min|minuten|u|uur)\b/i.test(x));
+  if (tr) for (const m of tr.matchAll(/(\d+)\s*(m|min|minuten|u|uur)\b/gi)) tijd += /^u/i.test(m[2]) ? +m[1]*60 : +m[1];
+  let titel = '';
+  try{ const slug = new URL(link).pathname.split('/').filter(Boolean).pop() || ''; titel = slug.replace(/[-_]+/g,' ').replace(/\.\w+$/,'').trim(); }catch{}
+  if (!titel && regels[0] && regels[0].length < 70 && !isIngr(regels[0])) titel = regels[0];
+  if (titel) titel = titel.charAt(0).toUpperCase() + titel.slice(1);
+  return {titel, ingredienten:ingr, stappen:stap, personen: p ? +p[1] : 0, tijd};
+}
 /* ---------- Extra's ---------- */
 async function laatWakker(aan, id){
   try{
@@ -533,9 +639,10 @@ $('#importBestand').onchange = async e => {
   e.target.value = '';
 };
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('aan'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('aan'), 2000); }
-window.help = () => alert('Recepten-Pilot\n\n• Zoek op naam of ingrediënt.\n• Kies een hoofdgroep (Rijst, Pasta, AVG, Overige) en een soort (Vlees, Kip, Vis, Stamppot).\n• AVG = aardappelen, vlees/vis en groente.\n• Tik op een recept om het te openen.\n• Tik op een ingrediënt of stap om af te vinken.\n• Met + en − reken je om naar meer of minder personen.\n• Met de roze + maak je een nieuw recept.');
+window.help = () => alert('Recepten-Pilot\n\n• Zoek op naam of ingrediënt.\n• Kies een hoofdgroep (Rijst, Pasta, AVG, Overige) en een soort (Vlees, Kip, Vis, Stamppot, Toetje).\n• AVG = aardappelen, vlees/vis en groente.\n• Tik op een recept om het te openen.\n• Tik op een ingrediënt of stap om af te vinken.\n• Met + en − reken je om naar meer of minder personen.\n• Met de roze + maak je een nieuw recept.');
 
 /* ---------- Start ---------- */
+$('#versieNr').textContent = 'versie ' + VERSIE;
 $('#zoek').addEventListener('input', e => { zoekTekst = e.target.value; toonLijst(); });
 $('#chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;

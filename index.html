@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5a2d6e">
 <title>Recepten-Pilot</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Recepten">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
 <style>
@@ -170,6 +176,8 @@ const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
 const LS_KEY = 'receptenpilot_v2';
 const OUDE_KEY = 'receptenpilot_v1';
 const WEG_KEY = 'receptenpilot_verwijderd';
+const GEZIEN_KEY = 'receptenpilot_gezien';
+const OUDE_VOORBEELDEN = ['curryworst','hutspot','zuurkool','lasagne','spinaziestamppot','kerriesoep','boerenkool','spaghetti-bolognese','zalm-oven','kip-kerrie','erwtensoep'];
 // oude indeling → nieuwe indeling
 const OMZET = {Vlees:['AVG','Vlees'],Kip:['Overige','Kip'],Vis:['Overige','Vis'],Vegetarisch:['Overige','Vlees'],Pasta:['Pasta','Vlees'],Stamppot:['AVG','Stamppot'],Ovenschotel:['Overige','Vlees'],Soep:['Overige','Vlees'],Wereldkeuken:['Rijst','Vlees'],Bijgerecht:['Overige','Vlees']};
 const $ = s => document.querySelector(s);
@@ -187,6 +195,10 @@ const porties = {};   // per recept: aantal personen
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'rollade-oven', titel:'Gevulde rollade uit de oven', categorie:'AVG', sub:'Vlees', tijd:70, personen:4, foto:'',
+   ingredienten:['600 g varkensfricandeau of varkensfilet (1 stuk)','1 grote appel','75 g gedroogde cranberry\'s','50 g walnoten (grof gehakt)','3 el paneermeel','1 tl tijm','1 klontje boter','1 snufje peper en zout'],
+   stappen:['Haal het vlees 30 minuten van tevoren uit de koelkast.','Verwarm de oven voor op 170 °C.','Snijd de appel in kleine blokjes. Meng met cranberry\'s, walnoten en paneermeel.','Snijd het vlees in de lengte open. Niet helemaal doorsnijden! Klap het open als een boek.','Maak het vlees wat platter, bijvoorbeeld met een deegroller.','Strooi peper, zout en tijm op het vlees.','Verdeel de vulling over het vlees. Laat aan één kant een paar cm vrij.','Rol het vlees strak op. Bind het om de 2 cm vast met rolladetouw.','Bak de rollade 5 minuten rondom bruin in de boter.','Leg de rollade in een ovenschaal. Giet het bakvet erover.','Bak de rollade ongeveer 40 minuten in de oven. Schep af en toe bakvet over het vlees.','Meet na 35 minuten met een vleesthermometer. Het midden moet 70 °C zijn.','Laat de rollade 10 minuten rusten onder aluminiumfolie.','Haal het touw eraf. Snijd de rollade in plakken.'],
+   notitie:'Bron: leukerecepten.nl. Je kunt de rollade een dag van tevoren vullen en oprollen. Lekker met aardappeltjes en wortels uit de oven.'},
   {id:'kerriesoep', titel:'Kerriesoep met kip', categorie:'Overige', sub:'Kip', tijd:35, personen:4, foto:'',
    ingredienten:['400 g kipfilet','1 ui','1 prei','2 el kerriepoeder','40 g boter','40 g bloem','1,25 l kippenbouillon (3 blokjes)','200 ml kokosmelk of kookroom','100 g rijst','1 snufje peper en zout','1 handje verse peterselie'],
    stappen:['Kook de rijst volgens de verpakking.','Snijd de kip in kleine blokjes.','Snipper de ui. Snijd de prei in dunne ringen.','Smelt de boter in een soeppan. Bak de ui en prei 3 minuten.','Doe de kerriepoeder erbij. Bak 1 minuut mee.','Roer de bloem erdoor. Bak 1 minuut.','Giet de bouillon er beetje bij beetje bij. Roer steeds goed.','Doe de kip in de soep. Laat 10 minuten zachtjes koken.','Roer de kokosmelk of room erdoor.','Doe de rijst in de soep. Breng op smaak met peper en zout.','Strooi er peterselie over.'],
@@ -246,10 +258,16 @@ const opslag = {
         let eersteKeer = true;
         fs.onSnapshot(fs.collection(this.db,'recepten'), async snap => {
           recepten = snap.docs.map(d => ({id:d.id, ...d.data()}));
-          // lege database? zet de voorbeeldrecepten erin (alleen de allereerste keer)
-          if (eersteKeer && recepten.length === 0)
-            for (const v of VOORBEELD) await fs.setDoc(fs.doc(this.db,'recepten',v.id), v).catch(()=>{});
-          eersteKeer = false;
+          // nieuwe voorbeeldrecepten toevoegen (elk recept maar 1 keer per browser)
+          if (eersteKeer){
+            eersteKeer = false;
+            let gezien = null; try{ gezien = JSON.parse(localStorage.getItem(GEZIEN_KEY)); }catch{}
+            if (!Array.isArray(gezien)) gezien = OUDE_VOORBEELDEN;   // recepten van vóór deze versie
+            const leeg = recepten.length === 0;
+            const nieuw = VOORBEELD.filter(v => !recepten.some(r => r.id === v.id) && (leeg || !gezien.includes(v.id)));
+            for (const v of nieuw) await fs.setDoc(fs.doc(this.db,'recepten',v.id), v).catch(()=>{});
+            try{ localStorage.setItem(GEZIEN_KEY, JSON.stringify(VOORBEELD.map(v => v.id))); }catch{}
+          }
           sorteer(); render();
         }, e => { console.error(e); toast('Kan recepten niet laden'); });
         return;

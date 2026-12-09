@@ -186,7 +186,9 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '2.1';
+const VERSIE = '2.3';
+/* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
+const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
 const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje'];                 // soort (subrubriek)
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
@@ -295,9 +297,11 @@ const opslag = {
         const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
         const {initializeApp} = await import(V + 'firebase-app.js');
         const fs = await import(V + 'firebase-firestore.js');
-        this.fs = fs; this.db = fs.getFirestore(initializeApp(FIREBASE_CONFIG)); this.naam = 'Firebase';
-        let eersteKeer = true;
-        fs.onSnapshot(fs.collection(this.db,'recepten'), async snap => {
+        const au = await import(V + 'firebase-auth.js');
+        const app = initializeApp(FIREBASE_CONFIG);
+        this.fs = fs; this.au = au; this.db = fs.getFirestore(app); this.auth = au.getAuth(app); this.naam = 'Firebase';
+        let eersteKeer = true, stop = null;
+        const luister = () => stop = fs.onSnapshot(fs.collection(this.db,'recepten'), async snap => {
           recepten = snap.docs.map(d => ({id:d.id, ...d.data()}));
           // nieuwe voorbeeldrecepten toevoegen (elk recept maar 1 keer per browser)
           if (eersteKeer){
@@ -310,7 +314,14 @@ const opslag = {
             try{ localStorage.setItem(GEZIEN_KEY, JSON.stringify(VOORBEELD.map(v => v.id))); }catch{}
           }
           sorteer(); render();
-        }, e => { console.error(e); toast('Kan recepten niet laden'); });
+        }, e => { console.error(e); if (this.ingelogd) toast('Kan recepten niet laden'); });
+        // familie-wachtwoord: eerst inloggen, dan pas recepten laden
+        this.ingelogd = false;
+        au.onAuthStateChanged(this.auth, u => {
+          this.ingelogd = !!u; this.authKlaar = true;
+          if (u){ if (!stop) luister(); render(); }
+          else { if (stop){ stop(); stop = null; } recepten = []; eersteKeer = true; render(); }
+        });
         return;
       }catch(e){ console.error(e); toast('Firebase lukt niet, ik gebruik lokaal'); }
     }
@@ -377,6 +388,35 @@ function schaal(regel, f){
 
 
 
+
+/* ---------- Familie-wachtwoord ---------- */
+function toonLogin(){
+  $('#app').innerHTML = `
+  <section class="paneel" style="max-width:420px;margin:30px auto">
+    <div class="paneel-kop"><h2>Welkom bij Recepten-Pilot</h2></div>
+    <form class="form" id="loginForm">
+      <label>Familie-wachtwoord
+        <input id="ww" type="password" autocomplete="current-password" required placeholder="Typ het wachtwoord"></label>
+      <button class="knop" type="submit">Inloggen</button>
+      <div class="hint">Je hoeft maar één keer per toestel in te loggen.</div>
+    </form>
+  </section>`;
+  $('#loginForm').onsubmit = async e => {
+    e.preventDefault();
+    const knop = e.target.querySelector('button'); knop.disabled = true; knop.textContent = 'Even geduld…';
+    try{ await opslag.au.signInWithEmailAndPassword(opslag.auth, FAMILIE_EMAIL, $('#ww').value); toast('Welkom!'); location.hash = sessionStorage.getItem('gedeeldeLink') ? '#web' : ''; }
+    catch(err){
+      console.error(err);
+      toast(err.code === 'auth/too-many-requests' ? 'Te vaak geprobeerd. Wacht even.' : 'Wachtwoord klopt niet');
+      knop.disabled = false; knop.textContent = 'Inloggen'; $('#ww').select();
+    }
+  };
+  setTimeout(() => $('#ww') && $('#ww').focus(), 50);
+}
+async function uitloggen(){
+  if (!confirm('Wil je uitloggen op dit toestel?')) return;
+  await opslag.au.signOut(opslag.auth); toast('Uitgelogd');
+}
 /* ---------- Zoeken: beste treffer bovenaan ---------- */
 function score(r, q){
   const t = r.titel.toLowerCase();
@@ -403,6 +443,8 @@ function render(){
   $('#subbalk').style.display = lijstScherm ? '' : 'none';
   $('#fab').style.display = lijstScherm ? '' : 'none';
   if (!lijstScherm) laatWakker(false);
+  if (opslag.auth && !opslag.authKlaar){ $('#subbalk').style.display = 'none'; $('#fab').style.display = 'none'; $('#app').innerHTML = '<div class="leeg">Laden…</div>'; return; }
+  if (opslag.auth && !opslag.ingelogd){ $('#subbalk').style.display = 'none'; $('#fab').style.display = 'none'; return toonLogin(); }
 
   if (h.startsWith('#r/')) return toonRecept(decodeURIComponent(h.slice(3)));
   if (h === '#nieuw') return toonForm();
@@ -433,6 +475,7 @@ function toonLijst(){
       <h2>${kop ? esc(kop) : 'Wat eten we vanavond?'}</h2>
       <button class="mini" id="exportKnop">Export</button>
       <button class="mini" id="importKnop">Import</button>
+      ${opslag.auth ? '<button class="mini" id="uitlogKnop">Uitloggen</button>' : ''}
     </div>
     ${lijst.length ? `<div class="lijst">${lijst.map(r => `
       <a class="item" href="#r/${encodeURIComponent(r.id)}">
@@ -443,12 +486,13 @@ function toonLijst(){
     <div class="web">
       <div class="web-kop">${q ? 'Zoek "' + esc(zoekTekst.trim()) + '" op:' : 'Zoek op internet:'}</div>
       <a class="knop paars" href="https://www.leukerecepten.nl/?s=${encodeURIComponent(zoekTekst.trim())}" target="_blank" rel="noopener">Leuke Recepten</a>
-      <a class="knop paars" href="https://brendakookt.nl/recepten/" target="_blank" rel="noopener">Brenda Kookt</a>
+      <a class="knop paars" href="${q ? 'https://www.google.com/search?q=' + encodeURIComponent('site:brendakookt.nl/recepten ' + zoekTekst.trim()) : 'https://brendakookt.nl/recepten/'}" target="_blank" rel="noopener">Brenda Kookt</a>
       <a class="knop licht web-bewaar" href="#web">Recept van internet bewaren</a>
     </div>
   </section>`;
   $('#exportKnop').onclick = exporteer;
   $('#importKnop').onclick = () => $('#importBestand').click();
+  if ($('#uitlogKnop')) $('#uitlogKnop').onclick = uitloggen;
 }
 
 function toonRecept(id){

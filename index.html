@@ -243,11 +243,11 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '4.2';
+const VERSIE = '4.5';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
-const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje'];                 // soort (subrubriek)
+const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje','Taart en cake'];                 // soort (subrubriek)
 const SOEPEN = ['erwtensoep','kerriesoep'];   // naar hoofdgroep Soep
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
 const LS_KEY = 'receptenpilot_v2';
@@ -290,6 +290,18 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'appeltaart-klassiek', titel:'Appeltaart (klassiek)', categorie:'Overige', sub:'Taart en cake', tijd:170, personen:12, foto:'', link:'https://www.leukerecepten.nl/recepten/appeltaart-recept/',
+   ingredienten:['250 g koude roomboter (+ om in te vetten)','200 g witte basterdsuiker','1/2 ei (voor het deeg)','350 g bloem (+ om te bestuiven)','5 g zout','8 g bakpoeder','1,5 kg appels (jonagold of goudreinet)','100 g walnoten of pecannoten','80 g fijne suiker','30 g custardpoeder','8 g kaneel','100 g rozijnen (mag je weglaten)','250 g amandelspijs (+ 1/2 ei)','4 eierkoeken','1 ei (om te bestrijken)'],
+   stappen:['Verwarm de oven voor op 180 °C (hetelucht).','Deeg: mix suiker en boter in de keukenmachine. Doe het halve ei erbij.','Voeg bloem, bakpoeder en zout toe. Mix kort tot een deeg.','Wikkel het deeg in folie. Leg het minstens 1 uur in de koelkast (of 20 minuten in de vriezer).','Vulling: schil de appels, haal het klokhuis eruit en snijd ze in stukjes.','Meng de appels met suiker, kaneel, custardpoeder, noten en rozijnen.','Leg bakpapier op de bodem van de springvorm (22–24 cm). Vet de rand in.','Kneed het deeg kort. Rol het uit en snijd een rondje voor de bodem. Leg het in de vorm.','Snijd brede repen deeg voor de rand. Druk ze goed vast. Houd deeg over voor bovenop.','Kneed de amandelspijs (met het halve ei). Rol uit en leg een rondje op de bodem.','Snijd 2 eierkoeken in plakjes en leg ze op de spijs. Verkruimel de rest door de appels.','Schep de appels in de vorm. Druk licht aan.','Rol de rest van het deeg uit. Leg repen als een rooster over de taart.','Bestrijk de bovenkant met losgeklopt ei.','Bak ongeveer 80 minuten tot hij goudbruin is. Te snel bruin? Leg er losjes folie over.','Laat de taart helemaal afkoelen. Haal dan pas de springvorm eraf.'],
+   notitie:'Bron: leukerecepten.nl. Gebruik stevige appels: goudreinet of jonagold. De eierkoeken houden het vocht vast, zo blijft de bodem knapperig. Bewaren: 2–3 dagen afgedekt, of 4–5 dagen in de koelkast.'},
+  {id:'monchoutaart', titel:'Monchoutaart met kersen en Bastogne', categorie:'Overige', sub:'Taart en cake', tijd:20, personen:8, foto:'', link:'https://www.ah.nl/allerhande/recept/R-R665322/monchoutaart-met-kersen-en-bastogne',
+   ingredienten:['200 g Bastogne koeken','80 g roomboter (ongezouten)','400 g MonChou','125 g witte basterdsuiker','1 snufje zout','2 tl vanille-extract','1/2 citroen (de geraspte schil)','250 ml slagroom','8 g klop-fix','430 g kersen-vlaaifruit (blik)'],
+   stappen:['Leg bakpapier op de bodem van een springvorm (20 cm).','Smelt de boter.','Maal de koeken fijn in de keukenmachine. Of doe ze in een zakje en sla erop met een deegroller.','Roer de boter door de koekkruimels.','Verdeel het over de bodem van de vorm. Druk het stevig aan. Zet in de koelkast.','Klop de MonChou los met de basterdsuiker, het zout en de vanille.','Rasp de schil van de halve citroen.','Klop de slagroom stijf met de klop-fix.','Spatel de citroenrasp en de slagroom in delen door de MonChou.','Verdeel dit over de koekbodem. Strijk glad.','Verdeel het kersen-vlaaifruit erover.','Zet de taart minstens 2 uur in de koelkast.','Ga met een mesje langs de rand. Haal dan de springvorm eraf.'],
+   notitie:'Bron: Allerhande. Hoeft niet in de oven. Je kunt hem maximaal 2 dagen in de koelkast bewaren. Lekker met plakjes banaan onder de kersen.'},
+  {id:'appeltaart-mascarpone', titel:'Appeltaart met mascarpone', categorie:'Overige', sub:'Taart en cake', tijd:120, personen:12, foto:'', link:'https://www.leukerecepten.nl/recepten/appeltaart/',
+   ingredienten:['250 g zelfrijzend bakmeel','150 g koude roomboter (+ een beetje om in te vetten)','1 ei (voor het deeg)','1 citroen (de geraspte schil)','1 snufje zout','80 g suiker (voor het deeg)','325 g mascarpone','2 eieren (voor de vulling)','100 g bloem','100 g suiker (voor de vulling)','4 appels','1 vanillestokje','50 g suiker (voor de topping)','1 tl kaneel','2 el abrikozenjam','2 el water','30 g walnoten'],
+   stappen:['Deeg: doe bakmeel, boter in stukjes, 1 ei, citroenrasp, zout en 80 g suiker in een kom.','Mix kort tot een deeg. Niet te lang mixen.','Wikkel het deeg in plasticfolie. Leg het een half uur in de koelkast.','Verwarm de oven voor op 170 °C.','Vulling: schraap het merg uit het vanillestokje.','Roer het merg en 100 g suiker door de mascarpone.','Doe de 2 eieren er één voor één bij. Roer dan de bloem erdoor tot het glad is.','Vet de taartvorm in. Rol het deeg uit en bekleed de vorm.','Prik met een vork gaatjes in de bodem.','Giet de vulling erin, tot net onder de rand.','Schil de appels, haal het klokhuis eruit en snijd ze in schijfjes.','Leg de appel op de vulling.','Meng 50 g suiker met de kaneel. Strooi dit over de appels.','Bak de taart ongeveer 50 minuten. Laat hem afkoelen.','Verwarm de jam met het water. Bestrijk de taart ermee.','Hak de walnoten grof en strooi ze erover.'],
+   notitie:'Bron: leukerecepten.nl. Ongeveer 12 stukken. Geen taartvorm? Een grote ronde quichevorm kan ook. Over deeg? Maak er mini-taartjes van.'},
   {id:'spinazieschotel', titel:'Spinazieschotel met kaas en puree', categorie:'AVG', sub:'', tijd:50, personen:4, foto:'', link:'https://www.ah.be/allerhande/recept/R-R529496/ovenschotel-van-spinazie-met-kaas',
    ingredienten:['1 kg diepvries spinazie','800 g aardappelpuree','3 eieren','125 ml crème fraîche','175 g geraspte oude kaas','1 ui','1 teentje knoflook','1,5 el olie','1/4 tl nootmuskaat','1 snufje peper en zout'],
    stappen:['Verwarm de oven voor op 200 °C.','Vet een ovenschaal (20 x 30 cm) in met een beetje olie.','Snipper de ui. Snijd de knoflook fijn.','Bak ui en knoflook 3 minuten in de rest van de olie.','Doe de spinazie erbij. Laat hem in ongeveer 10 minuten ontdooien. Roer af en toe.','Klop de eieren los met de crème fraîche.','Roer de helft van de kaas, de nootmuskaat, peper en zout erdoor.','Schep dit door de spinazie.','Roer de puree los met een vork.','Doe de helft van de puree in de schaal. Strijk glad.','Verdeel de spinazie erover. Doe de rest van de puree erop.','Strooi de rest van de kaas erover.','Bak de schotel ongeveer 30 minuten tot hij goudbruin is.'],
@@ -521,7 +533,7 @@ function weekStand(){
 }
 function kiesSuggestie(behalve){
   const nu = dagNr(vandaag());
-  const vrij = r => r.sub !== 'Toetje' && r.categorie !== 'Soep' && r.id !== behalve && !(r.laatstGegeten && nu - dagNr(r.laatstGegeten) < 14);
+  const vrij = r => r.sub !== 'Toetje' && r.sub !== 'Taart en cake' && r.categorie !== 'Soep' && r.id !== behalve && !(r.laatstGegeten && nu - dagNr(r.laatstGegeten) < 14);
   const stand = weekStand();
   // groepen die nog tekort komen, de grootste achterstand eerst
   const tekort = Object.keys(WEEKMENU).map(c => ({c, n: WEEKMENU[c] - stand[c]})).filter(x => x.n > 0)
@@ -1017,7 +1029,7 @@ $('#importBestand').onchange = async e => {
   e.target.value = '';
 };
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('aan'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('aan'), 2000); }
-window.help = () => alert('Recepten-Pilot\n\n• Zoek op naam of ingrediënt.\n• Kies een hoofdgroep (Rijst, Pasta, AVG, Soep, Overige) en een soort (Vlees, Kip, Vis, Stamppot, Toetje).\n• AVG = aardappelen, vlees/vis en groente.\n• Tik op een recept om het te openen.\n• Tik op een ingrediënt of stap om af te vinken.\n• Met + en − reken je om naar meer of minder personen.\n• Met de roze + maak je een nieuw recept.');
+window.help = () => alert('Recepten-Pilot\n\n• Zoek op naam of ingrediënt.\n• Kies een hoofdgroep (Rijst, Pasta, AVG, Soep, Overige) en een soort (Vlees, Kip, Vis, Stamppot, Toetje, Taart en cake).\n• AVG = aardappelen, vlees/vis en groente.\n• Tik op een recept om het te openen.\n• Tik op een ingrediënt of stap om af te vinken.\n• Met + en − reken je om naar meer of minder personen.\n• Met de roze + maak je een nieuw recept.');
 
 /* ---------- Start ---------- */
 (() => {   // recept gedeeld via Android "Delen"

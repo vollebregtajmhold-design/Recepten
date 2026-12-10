@@ -142,8 +142,8 @@ a.mini{text-decoration:none}
 .dag-kop{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}
 .dag-kop b{color:var(--groen);min-width:80px}
 .dag-kop span{color:var(--grijs);font-size:.88rem;font-weight:600}
-.dag-keuze{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:480px}
-.dag-keuze .chip{padding:6px 1px;font-size:.78rem;letter-spacing:-.1px;text-align:center;min-width:0;border-radius:7px}
+.dag-keuze{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:480px}
+.dag-keuze .chip{padding:6px 2px;font-size:.86rem;text-align:center;min-width:0;border-radius:7px}
 a.week{text-decoration:none}
 .plakrij{display:flex;gap:8px}
 .plakrij input{flex:1;min-width:0}
@@ -243,7 +243,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '3.9';
+const VERSIE = '4.0';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -596,7 +596,7 @@ function toonWeek(){
     const g = watGegeten(d);
     rijen.push(`<div class="dag">
       <div class="dag-kop"><b>${naam}</b>${g && g.titel ? `<span>${esc(g.titel)}</span>` : g ? '' : '<span>nog niets ingevuld</span>'}</div>
-      <div class="dag-keuze">${CATEGORIEEN.map(c => `<button class="chip ${g && g.cat === c ? 'aan' : ''}" data-d="${d}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <div class="dag-keuze">${CATEGORIEEN.filter(c => c !== 'Soep').map(c => `<button class="chip ${g && g.cat === c ? 'aan' : ''}" data-d="${d}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     </div>`);
   }
   $('#app').innerHTML = `

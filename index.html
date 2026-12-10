@@ -129,9 +129,12 @@ a.mini{text-decoration:none}
 .sugg-recept b{color:var(--groen);font-size:1.15rem;font-weight:900}
 .sugg-recept span{color:var(--grijs);font-weight:600;font-size:.9rem}
 .sugg-recept .sugg-ok{color:var(--groen);font-weight:800}
-.sugg-onder{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--rand);background:var(--creme)}
-.sugg-onder .week{flex:1;font-size:.82rem;font-weight:700;color:var(--grijs)}
-.sugg-onder .week span{display:inline-block;margin:0 0 0 6px;padding:1px 7px;border-radius:6px;background:#fff;border:1px solid var(--rand);color:var(--tekst)}
+.sugg-onder{padding:8px 14px 10px;border-top:1px solid var(--rand);background:var(--creme)}
+.sugg-onder .r1{white-space:nowrap;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:.82rem;font-weight:800;color:var(--grijs)}
+.sugg-onder .week{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;font-size:.8rem;font-weight:700}
+.sugg-onder .week span{padding:2px 7px;border-radius:6px;background:#fff;border:1px solid var(--rand);color:var(--tekst);white-space:nowrap}
+.sugg-onder .r1 a{color:var(--blauw);margin-left:6px;font-weight:700}
+@media(max-width:400px){.home{padding:10px 10px 0}.sugg-onder{padding:8px 10px 10px}.sugg-onder .r1 a{margin-left:4px}main{padding-left:10px;padding-right:10px}}
 .sugg-onder .week span.vol{background:var(--groen);border-color:var(--groen);color:#fff}
 
 .dag{padding:10px 14px;border-top:1px solid var(--rand);background:var(--groen-licht)}
@@ -139,10 +142,9 @@ a.mini{text-decoration:none}
 .dag-kop{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}
 .dag-kop b{color:var(--groen);min-width:80px}
 .dag-kop span{color:var(--grijs);font-size:.88rem;font-weight:600}
-.dag-keuze{display:flex;flex-wrap:wrap;gap:6px}
-.dag-keuze .chip{padding:4px 10px;font-size:.9rem}
+.dag-keuze{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:480px}
+.dag-keuze .chip{padding:6px 1px;font-size:.78rem;letter-spacing:-.1px;text-align:center;min-width:0;border-radius:7px}
 a.week{text-decoration:none}
-a.week u{color:var(--blauw);margin-left:6px;white-space:nowrap}
 .plakrij{display:flex;gap:8px}
 .plakrij input{flex:1;min-width:0}
 .totaal{padding:11px 12px;border-top:1px solid var(--rand);background:#e3f1ea;font-weight:700}
@@ -241,7 +243,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '3.7';
+const VERSIE = '3.9';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -542,7 +544,10 @@ function suggestieHtml(){
     <div class="sugg-kop">${sg && sg.gegeten ? 'Vandaag gegeten' : 'Suggestie voor vandaag'}</div>
     ${sg ? `<a class="sugg-recept" href="${sg.los ? '#week' : '#r/' + encodeURIComponent(sg.r.id)}"><b>${esc(sg.r.titel)}</b><span>${esc(sg.r.categorie||'')}${sg.r.sub ? ' · ' + esc(sg.r.sub) : ''}${sg.r.tijd ? ' · ' + sg.r.tijd + ' min' : ''}</span>${sg.gegeten ? '<span class="sugg-ok">Eet smakelijk! Morgen een nieuwe suggestie.</span>' : ''}</a>`
          : `<div class="sugg-recept"><span>Geen suggestie: alles is de laatste 2 weken al gegeten.</span></div>`}
-    <div class="sugg-onder"><a class="week" href="#week">Laatste 7 dagen: ${balk} <u>aanpassen</u></a>${sg && !sg.gegeten ? `<button class="mini" id="anderSugg">Andere</button>` : ''}</div>
+    <div class="sugg-onder">
+      <div class="r1"><span>Laatste 7 dagen <a href="#week">aanpassen</a></span>${sg && !sg.gegeten ? `<button class="mini" id="anderSugg">Andere</button>` : ''}</div>
+      <a class="week" href="#week">${balk}</a>
+    </div>
   </div>`;
 }
 /* ---------- Beginscherm ---------- */

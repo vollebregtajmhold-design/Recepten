@@ -243,7 +243,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '4.1';
+const VERSIE = '4.2';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -290,6 +290,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'spinazieschotel', titel:'Spinazieschotel met kaas en puree', categorie:'AVG', sub:'', tijd:50, personen:4, foto:'', link:'https://www.ah.be/allerhande/recept/R-R529496/ovenschotel-van-spinazie-met-kaas',
+   ingredienten:['1 kg diepvries spinazie','800 g aardappelpuree','3 eieren','125 ml crème fraîche','175 g geraspte oude kaas','1 ui','1 teentje knoflook','1,5 el olie','1/4 tl nootmuskaat','1 snufje peper en zout'],
+   stappen:['Verwarm de oven voor op 200 °C.','Vet een ovenschaal (20 x 30 cm) in met een beetje olie.','Snipper de ui. Snijd de knoflook fijn.','Bak ui en knoflook 3 minuten in de rest van de olie.','Doe de spinazie erbij. Laat hem in ongeveer 10 minuten ontdooien. Roer af en toe.','Klop de eieren los met de crème fraîche.','Roer de helft van de kaas, de nootmuskaat, peper en zout erdoor.','Schep dit door de spinazie.','Roer de puree los met een vork.','Doe de helft van de puree in de schaal. Strijk glad.','Verdeel de spinazie erover. Doe de rest van de puree erop.','Strooi de rest van de kaas erover.','Bak de schotel ongeveer 30 minuten tot hij goudbruin is.'],
+   notitie:'Bron: Allerhande. Lekker met een gehaktbal of een stukje vis erbij.'},
   {id:'zweedse-balletjes-pasta', titel:'Pasta met Zweedse balletjes en broccoli', categorie:'Pasta', sub:'Vlees', tijd:30, personen:4, foto:'', link:'https://www.ah.nl/allerhande/recept/R-R1187493/volkorenspaghetti-met-tomatensaus-en-zweedse-balletjes',
    ingredienten:['1 schaal tomaten (ca. 500 g)','2 uien','2 teentjes knoflook','20 g verse Italiaanse kruiden','4 el olijfolie','360 g Zweedse gehaktballetjes','300 g (volkoren) spaghetti','1 stronk broccoli','70 g tomatenpuree','1 snufje peper en zout'],
    stappen:['Verwarm de oven voor op 200 °C. Zet een grote pan water op.','Snijd de tomaten in vieren en de uien in parten.','Leg tomaten, ui, knoflook (met schil) en kruiden op een bakplaat met bakpapier.','Doe er olie, peper en zout over. Rooster 20 minuten in de oven.','Leg na 10 minuten de gehaktballetjes erbij.','Kook de spaghetti ongeveer 8 minuten.','Snijd de broccoli in kleine roosjes. Schil de stronk en snijd die in stukjes.','Kook de broccoli de laatste 3 minuten mee met de pasta.','Haal de bakplaat uit de oven. Zet de balletjes terug in de oven (uit) om warm te houden.','Doe tomaten, ui, kruiden en tomatenpuree in een hoge beker. Knijp de knoflook uit de schil erbij.','Pureer alles met de staafmixer tot een saus. Proef: peper en zout.','Giet pasta en broccoli af. Houd een kopje kookwater apart.','Meng de saus door de pasta. Te dik? Doe er wat kookwater bij.','Verdeel over de borden en leg de balletjes erop.'],

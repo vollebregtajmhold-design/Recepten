@@ -19,12 +19,12 @@
   --groen:#2e6b3a; --groen-licht:#e8f3e6; --groen-mid:#cfe6cb;
   --creme:#f6f1e7; --wit:#fffdf8;
   --roze:#e0177d; --blauw:#2d5fb8;
-  --tekst:#2b2b2b; --grijs:#6b6f73; --rand:#d9d2c3;
+  --tekst:#2b2b2b; --antraciet:#6c7075; --grijs:#6b6f73; --rand:#d9d2c3;
   --radius:10px;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:'Nunito',system-ui,-apple-system,Segoe UI,sans-serif;background:var(--creme);color:var(--tekst);font-size:17px;line-height:1.45}
+body{font-family:'Nunito',system-ui,-apple-system,Segoe UI,sans-serif;background:var(--antraciet);min-height:100vh;color:var(--tekst);font-size:17px;line-height:1.45}
 button,input,select,textarea{font:inherit}
 a{color:inherit}
 
@@ -38,7 +38,7 @@ a{color:inherit}
 .btn-rond{width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:var(--groen);font-weight:900;cursor:pointer;display:grid;place-items:center;font-size:1rem}
 .btn-geel{background:#fff4a8;border-radius:8px;width:38px}
 
-.sub{background:var(--creme);border-bottom:1px solid var(--rand);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sub{background:var(--creme);max-width:1122px;margin:14px auto 0;width:calc(100% - 28px);border-left:4px solid #6fae4f;border-right:4px solid #6fae4f;border-top:4px solid var(--blauw);border-bottom:4px solid var(--roze);border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.40);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @media(min-width:760px){.sub{position:sticky;top:58px;z-index:19}}
 .kop{font-weight:900;color:var(--groen);letter-spacing:3px;text-transform:uppercase;font-size:1.05rem;margin-right:6px}
 .zoek{flex:1 1 220px;display:flex;align-items:center;background:#fff;border:2px solid var(--groen);border-radius:var(--radius);padding:0 10px}
@@ -59,7 +59,7 @@ a{color:inherit}
 main{max-width:1150px;margin:0 auto;padding:16px 14px 100px}
 
 /* ===== Paneel (stijl uit voorbeeld) ===== */
-.paneel{background:var(--wit);border-left:4px solid #6fae4f;border-top:4px solid var(--blauw);border-bottom:4px solid var(--roze);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12);overflow:hidden;margin-bottom:18px}
+.paneel{background:var(--wit);border-left:4px solid #6fae4f;border-right:4px solid #6fae4f;border-top:4px solid var(--blauw);border-bottom:4px solid var(--roze);border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.40);overflow:hidden;margin-bottom:18px}
 .paneel-kop{background:#d9d9d9;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .paneel-kop h2{margin:0;font-size:1.25rem;font-weight:900;color:var(--tekst);flex:1}
 .mini{border:1px solid #7a8ab8;background:#eef2fb;color:var(--blauw);border-radius:6px;padding:3px 10px;font-weight:700;font-size:.85rem;cursor:pointer}
@@ -77,24 +77,57 @@ main{max-width:1150px;margin:0 auto;padding:16px 14px 100px}
 .item .t span{color:var(--tekst);font-weight:600}
 .item .m{font-size:.85rem;color:var(--grijs)}
 .leeg{padding:22px 14px;text-align:center;color:var(--grijs)}
+#app>.leeg{color:#fff}
 .web{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-top:1px solid var(--rand);background:var(--creme)}
 .web .knop{text-decoration:none;text-align:center}
 a.knop{text-decoration:none;display:inline-block}
 .plak{border-bottom:1px solid var(--rand);background:var(--groen-licht)}
-.plak summary{padding:12px 14px;font-weight:800;color:var(--paars);cursor:pointer}
+.plak summary{padding:14px;font-weight:800;color:#fff;background:var(--paars);cursor:pointer;margin:12px;border-radius:10px;list-style-position:inside}
+.plak[open] summary{margin-bottom:0}
 .plak .form{background:var(--groen-licht);padding-top:0}
 .uitleg{margin:0;padding-left:20px;font-size:.92rem}
 .uitleg li{margin-bottom:4px}
 .web-kop{width:100%;font-weight:800;color:var(--groen)}
 .web .paars{flex:1}
 .web-bewaar{width:100%}
+
+/* Beginscherm (tegels) */
+.home{max-width:560px;margin:0 auto;padding:14px 14px 2px}
+.tegel.extern{background:#f1eaf5;border:2px dashed #9b78ad;color:var(--paars)}
+.tegels{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 0 14px}
+.tegel{display:flex;align-items:center;justify-content:center;gap:6px;min-height:58px;padding:10px;border-radius:14px;
+  border:2px solid var(--groen-mid);background:var(--groen-licht);color:#4f6b55;font-weight:800;font-size:1.05rem;
+  text-decoration:none;cursor:pointer;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tegel:active{transform:scale(.98)}
+.tegel small{font-weight:700;opacity:.7}
+.tegel.hoofd{background:var(--groen);border-color:var(--groen);color:#fff;box-shadow:0 2px 6px rgba(46,107,58,.35)}
+.tegel.aan{background:var(--paars);border-color:var(--paars);color:#fff}
+.tegel.breed{grid-column:1 / -1}
+.pijl-klein{font-size:.7rem}
+.uitvouw{display:none;background:var(--wit);border-radius:14px;border:2px solid var(--groen-mid);overflow:hidden;margin-bottom:16px}
+.uitvouw.open{display:block}
+.cat-kop{padding:8px 14px;font-weight:900;color:var(--groen);letter-spacing:2px;text-transform:uppercase;font-size:.8rem;background:var(--creme)}
+.cat-rij{display:flex;align-items:center;gap:10px;padding:13px 14px;border-top:1px solid var(--rand);background:var(--groen-licht);text-decoration:none;color:var(--tekst)}
+.cat-rij:active{background:var(--groen-mid)}
+.cat-rij>span:first-child{flex:1}
+.cat-rij b{color:var(--groen)}
+.cat-rij small{color:var(--grijs);font-weight:600}
+.cat-rij .n{font-weight:800;color:var(--grijs);font-size:.9rem}
+.cat-rij .pijl{color:var(--groen);font-weight:900;font-size:1.2rem}
+a.mini{text-decoration:none}
+.sub.vast{position:sticky;top:58px;z-index:19}
+
+.gegeten{display:flex;align-items:center;gap:10px;padding:14px;border-top:2px solid var(--groen-mid);background:var(--wit);cursor:pointer;font-weight:800;color:var(--groen)}
+.gegeten .gt{flex:1}
+.gegeten .laatst{color:var(--grijs);font-weight:600;font-size:.92rem}
+.gegeten.af .vink{background:var(--groen)}
 .plakrij{display:flex;gap:8px}
 .plakrij input{flex:1;min-width:0}
 .totaal{padding:11px 12px;border-top:1px solid var(--rand);background:#e3f1ea;font-weight:700}
 
 
 /* ===== Detail ===== */
-.terug{display:inline-flex;align-items:center;gap:6px;color:var(--groen);font-weight:800;text-decoration:none;margin:0 0 12px;cursor:pointer;background:none;border:0;padding:4px 0}
+.terug{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:800;text-decoration:none;margin:0 0 12px;cursor:pointer;background:none;border:0;padding:4px 0}
 .detail{display:grid;grid-template-columns:1fr;gap:0}
 @media(min-width:900px){.detail{grid-template-columns:420px 1fr;gap:18px;align-items:start}.detail .kaart{position:sticky;top:130px}}
 .kaart .foto{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--groen-mid)}
@@ -149,7 +182,7 @@ li.af .vink{background:var(--groen)}
 <header class="top">
   <a class="logo" href="#">Recepten-Pilot™<small>avondeten · zoeken · koken</small></a>
   <span class="versie"><span id="versieNr"></span><span id="bron">lokaal</span></span>
-  <button class="btn-rond" title="Help" onclick="help()">?</button>
+  <button class="btn-rond" title="Instellingen en hulp" onclick="location.hash='#instellingen'">?</button>
   <button class="btn-rond btn-geel" title="Nieuw recept" onclick="location.hash='#nieuw'">+</button>
 </header>
 
@@ -186,7 +219,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '2.3';
+const VERSIE = '2.8';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -313,7 +346,7 @@ const opslag = {
             for (const v of nieuw) await fs.setDoc(fs.doc(this.db,'recepten',v.id), v).catch(()=>{});
             try{ localStorage.setItem(GEZIEN_KEY, JSON.stringify(VOORBEELD.map(v => v.id))); }catch{}
           }
-          sorteer(); render();
+          sorteer(); render(true);
         }, e => { console.error(e); if (this.ingelogd) toast('Kan recepten niet laden'); });
         // familie-wachtwoord: eerst inloggen, dan pas recepten laden
         this.ingelogd = false;
@@ -389,6 +422,67 @@ function schaal(regel, f){
 
 
 
+
+/* ---------- Beginscherm ---------- */
+let catOpen = false;
+function toonHome(){
+  const tel = (c, sb) => recepten.filter(r => (!c || r.categorie === c) && (!sb || r.sub === sb)).length;
+  const snel = recepten.filter(r => r.tijd && r.tijd <= 30).length;
+  const rij = (href, naam, n, uitleg) => `<a class="cat-rij" href="${href}"><span><b>${esc(naam)}</b>${uitleg ? ` <small>${esc(uitleg)}</small>` : ''}</span><span class="n">${n}</span><span class="pijl">›</span></a>`;
+  $('#app').innerHTML = `
+  <div class="home paneel">
+    <div class="tegels">
+      <button class="tegel hoofd" id="tZoek">Zoeken</button>
+      <button class="tegel ${catOpen ? 'aan' : ''}" id="tCat">Categorieën <span class="pijl-klein">${catOpen ? '▲' : '▼'}</span></button>
+      <a class="tegel" href="#nieuw">Nieuw recept</a>
+      <a class="tegel" href="#instellingen">Instellingen</a>
+      <a class="tegel extern" href="https://brendakookt.nl/recepten/" target="_blank" rel="noopener">Brenda Kookt</a>
+      <a class="tegel extern" href="https://www.leukerecepten.nl/" target="_blank" rel="noopener">Leuke Recepten</a>
+    </div>
+    <div class="uitvouw ${catOpen ? 'open' : ''}" id="catLijst">
+      <div class="cat-kop">Hoofdgroep</div>
+      ${CATEGORIEEN.map(c => rij('#cat/' + encodeURIComponent(c), c, tel(c, null), CAT_UITLEG[c])).join('')}
+      <div class="cat-kop">Soort</div>
+      ${SUBS.map(sb => rij('#soort/' + encodeURIComponent(sb), sb, tel(null, sb))).join('')}
+      ${rij('#soort/Snel', 'Snel klaar', snel, '30 min of korter')}
+    </div>
+  </div>`;
+  $('#tCat').onclick = () => { catOpen = !catOpen; toonHome(); if (catOpen) $('#catLijst').scrollIntoView({behavior:'smooth', block:'nearest'}); };
+  // zoeken: toetsenbord direct openen (ook op iPhone)
+  $('#tZoek').onclick = () => {
+    filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false;
+    $('#subbalk').style.display = ''; $('#zoek').value = zoekTekst = ''; $('#zoek').focus();
+    location.hash = '#zoek';
+  };
+}
+
+/* ---------- Instellingen ---------- */
+function toonInstellingen(){
+  $('#app').innerHTML = `
+  <button class="terug" onclick="location.hash=''">← Start</button>
+  <section class="paneel">
+    <div class="paneel-kop"><h2>Instellingen</h2></div>
+    <div class="rij"><b>Versie</b><span style="float:right">${VERSIE}</span></div>
+    <div class="rij"><b>Opslag</b><span style="float:right">${opslag.naam === 'Firebase' ? 'Firebase (online)' : 'Alleen op dit toestel'}</span></div>
+    <div class="rij"><b>Aantal recepten</b><span style="float:right">${recepten.length}</span></div>
+    <div class="sectie">Back-up</div>
+    <div class="knoppen">
+      <button class="knop" id="exportKnop">Export (back-up maken)</button>
+      <button class="knop licht" id="importKnop">Import (back-up terugzetten)</button>
+    </div>
+    ${opslag.auth ? `<div class="sectie">Account</div><div class="knoppen"><button class="knop rood" id="uitlogKnop">Uitloggen op dit toestel</button></div>` : ''}
+    <div class="sectie">Hulp</div>
+    <div class="rij" style="background:var(--wit)">
+      • Tik op <b>Zoeken</b> en typ een paar letters. De lijst past zich direct aan.<br>
+      • Bij <b>Categorieën</b> kies je een hoofdgroep of soort.<br>
+      • In een recept tik je ingrediënten en stappen af.<br>
+      • Met <b>+</b> en <b>−</b> reken je om naar meer of minder personen.
+    </div>
+  </section>`;
+  $('#exportKnop').onclick = exporteer;
+  $('#importKnop').onclick = () => $('#importBestand').click();
+  if ($('#uitlogKnop')) $('#uitlogKnop').onclick = uitloggen;
+}
 /* ---------- Familie-wachtwoord ---------- */
 function toonLogin(){
   $('#app').innerHTML = `
@@ -415,7 +509,7 @@ function toonLogin(){
 }
 async function uitloggen(){
   if (!confirm('Wil je uitloggen op dit toestel?')) return;
-  await opslag.au.signOut(opslag.auth); toast('Uitgelogd');
+  await opslag.au.signOut(opslag.auth); toast('Uitgelogd'); location.hash = '';
 }
 /* ---------- Zoeken: beste treffer bovenaan ---------- */
 function score(r, q){
@@ -435,22 +529,32 @@ function markeer(tekst, q){
   return esc(tekst.slice(0,i)) + '<mark>' + esc(tekst.slice(i, i+q.length)) + '</mark>' + esc(tekst.slice(i+q.length));
 }
 /* ---------- Weergave ---------- */
-function render(){
+function render(behoud){
   const h = location.hash;
   const app = $('#app');
   $('#bron').textContent = opslag.naam === 'Firebase' ? 'Firebase' : 'lokaal';
-  const lijstScherm = !h || h === '#';
+  const lijstScherm = h === '#lijst' || h === '#zoek';
   $('#subbalk').style.display = lijstScherm ? '' : 'none';
+  $('#chips').style.display = h === '#zoek' ? 'none' : '';
+  $('#subbalk').classList.toggle('vast', h === '#zoek');
   $('#fab').style.display = lijstScherm ? '' : 'none';
   if (!lijstScherm) laatWakker(false);
   if (opslag.auth && !opslag.authKlaar){ $('#subbalk').style.display = 'none'; $('#fab').style.display = 'none'; $('#app').innerHTML = '<div class="leeg">Laden…</div>'; return; }
   if (opslag.auth && !opslag.ingelogd){ $('#subbalk').style.display = 'none'; $('#fab').style.display = 'none'; return toonLogin(); }
 
-  if (h.startsWith('#r/')) return toonRecept(decodeURIComponent(h.slice(3)));
+  if (h.startsWith('#r/')){ const y = scrollY; toonRecept(decodeURIComponent(h.slice(3))); if (behoud) scrollTo(0, y); return; }
   if (h === '#nieuw') return toonForm();
   if (h === '#web') return toonForm(null, true);
   if (h.startsWith('#edit/')) return toonForm(decodeURIComponent(h.slice(6)));
-  toonLijst();
+  if (h === '#instellingen') return toonInstellingen();
+  if (h.startsWith('#cat/') || h.startsWith('#soort/')){
+    const naam = decodeURIComponent(h.split('/')[1]);
+    filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false; zoekTekst = ''; $('#zoek').value = '';
+    if (naam === 'Snel') alleenSnel = true; else if (h.startsWith('#cat/')) filterCat = naam; else filterSub = naam;
+    history.replaceState(null, '', '#lijst'); return render();
+  }
+  if (lijstScherm){ toonLijst(); if (!behoud) window.scrollTo(0,0); return; }
+  toonHome();
   window.scrollTo(0,0);
 }
 
@@ -473,31 +577,25 @@ function toonLijst(){
   <section class="paneel">
     <div class="paneel-kop">
       <h2>${kop ? esc(kop) : 'Wat eten we vanavond?'}</h2>
-      <button class="mini" id="exportKnop">Export</button>
-      <button class="mini" id="importKnop">Import</button>
-      ${opslag.auth ? '<button class="mini" id="uitlogKnop">Uitloggen</button>' : ''}
+      <a class="mini" href="#">Start</a>
     </div>
     ${lijst.length ? `<div class="lijst">${lijst.map(r => `
       <a class="item" href="#r/${encodeURIComponent(r.id)}">
         <span class="t"><b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(r.sub) : ''}</span></span>
         <span class="tijd">${r.tijd ? r.tijd+' min' : ''}</span>
-      </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden in de app.<br>Zoek verder op Leuke Recepten of Brenda Kookt met de knoppen hieronder.</div>`}
-    <div class="totaal">Totaal: ${lijst.length} recept${lijst.length===1?'':'en'}</div>
-    <div class="web">
-      <div class="web-kop">${q ? 'Zoek "' + esc(zoekTekst.trim()) + '" op:' : 'Zoek op internet:'}</div>
+      </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden.</div>`}
+    ${q && location.hash === '#zoek' ? `<div class="web">
+      <div class="web-kop">Niet gevonden wat je zocht? Zoek "${esc(zoekTekst.trim())}" op:</div>
       <a class="knop paars" href="https://www.leukerecepten.nl/?s=${encodeURIComponent(zoekTekst.trim())}" target="_blank" rel="noopener">Leuke Recepten</a>
-      <a class="knop paars" href="${q ? 'https://www.google.com/search?q=' + encodeURIComponent('site:brendakookt.nl/recepten ' + zoekTekst.trim()) : 'https://brendakookt.nl/recepten/'}" target="_blank" rel="noopener">Brenda Kookt</a>
-      <a class="knop licht web-bewaar" href="#web">Recept van internet bewaren</a>
-    </div>
+      <a class="knop paars" href="https://www.google.com/search?q=${encodeURIComponent('site:brendakookt.nl/recepten ' + zoekTekst.trim())}" target="_blank" rel="noopener">Brenda Kookt</a>
+    </div>` : ''}
   </section>`;
-  $('#exportKnop').onclick = exporteer;
-  $('#importKnop').onclick = () => $('#importBestand').click();
-  if ($('#uitlogKnop')) $('#uitlogKnop').onclick = uitloggen;
+
 }
 
 function toonRecept(id){
   const r = recepten.find(x => x.id === id);
-  if (!r){ $('#app').innerHTML = `<button class="terug" onclick="location.hash=''">← Terug</button><div class="paneel"><div class="leeg">Recept niet gevonden.</div></div>`; return; }
+  if (!r){ $('#app').innerHTML = `<button class="terug" onclick="location.hash=''">← Start</button><div class="paneel"><div class="leeg">Recept niet gevonden.</div></div>`; return; }
   afgevinkt[id] ??= {i:new Set(), s:new Set()};
   porties[id] ??= r.personen || 1;
   const f = porties[id] / (r.personen || 1);
@@ -506,7 +604,7 @@ function toonRecept(id){
   const pct = st.length ? Math.round(A.s.size / st.length * 100) : 0;
 
   $('#app').innerHTML = `
-  <button class="terug" onclick="location.hash=''">← Alle recepten</button>
+  <button class="terug" onclick="history.length > 1 ? history.back() : location.hash='#lijst'">← Terug</button>
   <div class="detail">
     <section class="paneel kaart">
       ${r.foto ? `<img class="foto" src="${esc(r.foto)}" alt="">` : ''}
@@ -533,6 +631,11 @@ function toonRecept(id){
         <li data-s="${i}" class="${A.s.has(i)?'af':''}"><span class="nr">${A.s.has(i)?'✓':i+1}</span><span class="tx">${esc(s)}</span></li>`).join('')}
       </ol>
       ${pct === 100 ? `<div class="rij" style="font-weight:800;color:var(--groen)">Klaar! Eet smakelijk.</div>` : ''}
+      <div class="gegeten ${r.laatstGegeten === vandaag() ? 'af' : ''}" id="gegeten">
+        <span class="vink">✓</span>
+        <span class="gt">Vandaag gegeten</span>
+        <span class="laatst">${r.laatstGegeten ? (r.laatstGegeten === vandaag() ? 'vandaag' : 'laatst: ' + dagMaand(r.laatstGegeten)) : 'nog niet gegeten'}</span>
+      </div>
       <div class="knoppen">
         <button class="knop paars" id="wakker">${wakeLock ? 'Scherm blijft aan' : 'Scherm aan houden'}</button>
         <button class="knop licht" id="reset">Opnieuw</button>
@@ -548,10 +651,19 @@ function toonRecept(id){
   $('#app').querySelectorAll('.pers button').forEach(b => b.onclick = () => { porties[id] = Math.max(1, porties[id] + +b.dataset.p); toonRecept(id); });
   $('#reset').onclick = () => { A.i.clear(); A.s.clear(); porties[id] = r.personen || 1; toonRecept(id); };
   $('#wakker').onclick = () => laatWakker(!wakeLock, id);
+  $('#gegeten').onclick = async () => {
+    const nu = vandaag(), y = scrollY;
+    const nieuw = r.laatstGegeten === nu
+      ? {...r, laatstGegeten: r.vorigGegeten || '', vorigGegeten: ''}       // vinkje weer uit: vorige datum terug
+      : {...r, vorigGegeten: r.laatstGegeten || '', laatstGegeten: nu};
+    try{ await opslag.bewaar(nieuw); }catch{ return; }
+    toast(nieuw.laatstGegeten === nu ? 'Genoteerd: vandaag gegeten' : 'Vinkje weggehaald');
+    toonRecept(id); scrollTo(0, y);
+  };
   $('#verwijder').onclick = async () => {
     if (!confirm(`Wil je "${r.titel}" verwijderen?`)) return;
     try{ await opslag.verwijder(id); }catch{ return; }
-    toast('Recept verwijderd'); location.hash = '';
+    toast('Recept verwijderd'); location.hash = '#lijst';
   };
 }
 
@@ -561,10 +673,10 @@ function toonForm(id, web){
   $('#app').innerHTML = `
   <button class="terug" onclick="history.back()">← Terug</button>
   <section class="paneel">
-    <div class="paneel-kop"><h2>${r ? 'Recept wijzigen' : web ? 'Recept van internet bewaren' : 'Nieuw recept'}</h2></div>
+    <div class="paneel-kop"><h2>${r ? 'Recept wijzigen' : 'Nieuw recept'}</h2></div>
     ${r ? '' : `
     <details class="plak" ${web ? 'open' : ''}>
-      <summary>Recept van internet? Plak het hier</summary>
+      <summary>Recept van internet? Tik hier om de link te plakken</summary>
       <div class="form">
         <ol class="uitleg">
           <li>Open het recept op Leuke Recepten, Brenda Kookt of een andere site.</li>
@@ -609,7 +721,7 @@ function toonForm(id, web){
     const regels = s => s.split('\n').map(x => x.trim()).filter(Boolean);
     const nieuw = {
       id: r ? r.id : (d.titel.toLowerCase().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'') || 'recept') + '-' + Date.now().toString(36),
-      titel:d.titel.trim(), categorie:d.categorie, sub:d.sub, tijd:+d.tijd||0, personen:+d.personen||1, foto:d.foto.trim(), link:(d.link||'').trim(),
+      titel:d.titel.trim(), categorie:d.categorie, sub:d.sub, tijd:+d.tijd||0, personen:+d.personen||1, foto:d.foto.trim(), link:(d.link||'').trim(), laatstGegeten:(r && r.laatstGegeten) || '', vorigGegeten:(r && r.vorigGegeten) || '',
       ingredienten:regels(d.ingredienten), stappen:regels(d.stappen), notitie:d.notitie.trim()
     };
     await opslag.bewaar(nieuw);
@@ -650,7 +762,7 @@ function toonForm(id, web){
   };
   if (r) $('#weg').onclick = async () => {
     if (!confirm(`"${r.titel}" echt verwijderen?`)) return;
-    await opslag.verwijder(r.id); toast('Verwijderd'); location.hash = '';
+    await opslag.verwijder(r.id); toast('Verwijderd'); location.hash = '#lijst';
   };
 }
 
@@ -692,6 +804,10 @@ function leesRecept(tekst, link){
   if (titel) titel = titel.charAt(0).toUpperCase() + titel.slice(1);
   return {titel, ingredienten:ingr, stappen:stap, personen: p ? +p[1] : 0, tijd};
 }
+
+/* ---------- Datum 'laatst gegeten' ---------- */
+function vandaag(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function dagMaand(iso){ const [j,m,d] = iso.split('-'); return (+d) + '-' + (+m); }
 /* ---------- Extra's ---------- */
 async function laatWakker(aan, id){
   try{

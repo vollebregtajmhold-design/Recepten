@@ -121,6 +121,7 @@ a.mini{text-decoration:none}
 .gegeten .gt{flex:1}
 .gegeten .laatst{color:var(--grijs);font-weight:600;font-size:.92rem}
 .gegeten.af .vink{background:var(--groen)}
+.sectie .nog{float:right;letter-spacing:0;text-transform:none;color:var(--roze);font-weight:800}
 .plakrij{display:flex;gap:8px}
 .plakrij input{flex:1;min-width:0}
 .totaal{padding:11px 12px;border-top:1px solid var(--rand);background:#e3f1ea;font-weight:700}
@@ -219,7 +220,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '3.2';
+const VERSIE = '3.3';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -243,8 +244,24 @@ let filterSub = 'Alles';
 let alleenSnel = false;
 let zoekTekst = '';
 let wakeLock = null;
+/* Vinkjes en personen worden op dit toestel onthouden (ook na sluiten) */
+const VINK_KEY = 'receptenpilot_vinkjes';
 const afgevinkt = {}; // per recept: {i:Set, s:Set}
 const porties = {};   // per recept: aantal personen
+try{
+  const opg = JSON.parse(localStorage.getItem(VINK_KEY)) || {};
+  for (const [id, v] of Object.entries(opg)){ afgevinkt[id] = {i:new Set(v.i||[]), s:new Set(v.s||[])}; if (v.p) porties[id] = v.p; }
+}catch{}
+function bewaarVinkjes(){
+  const uit = {};
+  for (const id of new Set([...Object.keys(afgevinkt), ...Object.keys(porties)])){
+    const A = afgevinkt[id] || {i:new Set(), s:new Set()};
+    const r = recepten.find(x => x.id === id);
+    const p = porties[id] && r && porties[id] !== (r.personen||1) ? porties[id] : 0;
+    if (A.i.size || A.s.size || p) uit[id] = {i:[...A.i], s:[...A.s], p};
+  }
+  try{ localStorage.setItem(VINK_KEY, JSON.stringify(uit)); }catch{}
+}
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
@@ -411,7 +428,7 @@ const sorteer = () => recepten.sort((a,b) => a.titel.localeCompare(b.titel,'nl')
 /* ---------- Hoeveelheden omrekenen ---------- */
 function getal(s){ s = s.replace(',', '.'); if (s.includes('/')){ const [a,b] = s.split('/'); return +a / +b; } return +s; }
 function mooi(n){
-  if (Math.abs(n - Math.round(n)) < 0.05) return String(Math.round(n));
+  if (n >= 10 || Math.abs(n - Math.round(n)) < 0.05) return String(Math.round(n));
   const delen = {0.25:'¼',0.5:'½',0.75:'¾'}; const heel = Math.floor(n), rest = +(n-heel).toFixed(2);
   if (delen[rest]) return (heel ? heel : '') + delen[rest];
   return (Math.round(n*10)/10).toString().replace('.', ',');
@@ -624,7 +641,7 @@ function toonRecept(id){
         <div>${r.tijd||'?'} min</div>
         <div class="pers"><button data-p="-1">−</button> <span>${porties[id]}</span> <button data-p="1">+</button> pers</div>
       </div>
-      <div class="sectie">Ingrediënten</div>
+      <div class="sectie">Ingrediënten${A.i.size ? `<span class="nog">nog nodig: ${(r.ingredienten||[]).length - A.i.size}</span>` : ''}</div>
       <ul class="ingr">${(r.ingredienten||[]).map((g,i) => `
         <li data-i="${i}" class="${A.i.has(i)?'af':''}"><span class="vink">✓</span><span>${schaal(g,f)}</span></li>`).join('')}
       </ul>
@@ -654,10 +671,10 @@ function toonRecept(id){
     </section>
   </div>`;
 
-  $('#app').querySelectorAll('.ingr li').forEach(li => li.onclick = () => { const i=+li.dataset.i; A.i.has(i)?A.i.delete(i):A.i.add(i); toonRecept(id); });
-  $('#app').querySelectorAll('.stappen li').forEach(li => li.onclick = () => { const i=+li.dataset.s; A.s.has(i)?A.s.delete(i):A.s.add(i); const y=scrollY; toonRecept(id); scrollTo(0,y); });
-  $('#app').querySelectorAll('.pers button').forEach(b => b.onclick = () => { porties[id] = Math.max(1, porties[id] + +b.dataset.p); toonRecept(id); });
-  $('#reset').onclick = () => { A.i.clear(); A.s.clear(); porties[id] = r.personen || 1; toonRecept(id); };
+  $('#app').querySelectorAll('.ingr li').forEach(li => li.onclick = () => { const i=+li.dataset.i; A.i.has(i)?A.i.delete(i):A.i.add(i); bewaarVinkjes(); const y=scrollY; toonRecept(id); scrollTo(0,y); });
+  $('#app').querySelectorAll('.stappen li').forEach(li => li.onclick = () => { const i=+li.dataset.s; A.s.has(i)?A.s.delete(i):A.s.add(i); bewaarVinkjes(); const y=scrollY; toonRecept(id); scrollTo(0,y); });
+  $('#app').querySelectorAll('.pers button').forEach(b => b.onclick = () => { porties[id] = Math.max(1, porties[id] + +b.dataset.p); bewaarVinkjes(); const y=scrollY; toonRecept(id); scrollTo(0,y); });
+  $('#reset').onclick = () => { A.i.clear(); A.s.clear(); porties[id] = r.personen || 1; bewaarVinkjes(); toonRecept(id); toast('Alle vinkjes gewist'); };
   $('#wakker').onclick = () => laatWakker(!wakeLock, id);
   $('#gegeten').onclick = async () => {
     const nu = vandaag(), y = scrollY;

@@ -19,7 +19,7 @@
   --groen:#2e6b3a; --groen-licht:#e8f3e6; --groen-mid:#cfe6cb;
   --creme:#f6f1e7; --wit:#fffdf8;
   --roze:#e0177d; --blauw:#2d5fb8;
-  --tekst:#2b2b2b; --antraciet:#6c7075; --grijs:#6b6f73; --rand:#d9d2c3;
+  --tekst:#2b2b2b; --antraciet:#6c7075; --grijs:#6b6f73; --rand:#a9a395;
   --radius:10px;
 }
 *{box-sizing:border-box}
@@ -104,9 +104,9 @@ a.knop{text-decoration:none;display:inline-block}
 .tegel.aan{background:var(--paars);border-color:var(--paars);color:#fff}
 .tegel.breed{grid-column:1 / -1}
 .pijl-klein{font-size:.7rem}
-.uitvouw{display:none;background:var(--wit);border-radius:14px;border:2px solid var(--groen-mid);overflow:hidden;margin-bottom:16px}
+.uitvouw{display:none;background:var(--wit);border-radius:14px;border:2px solid #8fa893;overflow:hidden;margin-bottom:16px}
 .uitvouw.open{display:block}
-.cat-kop{padding:8px 14px;font-weight:900;color:var(--groen);letter-spacing:2px;text-transform:uppercase;font-size:.8rem;background:var(--creme)}
+.cat-kop{padding:9px 14px;font-weight:900;color:#fff;letter-spacing:2px;text-transform:uppercase;font-size:.8rem;background:#4f6b55;border-top:1px solid #3b5141}
 .cat-rij{display:flex;align-items:center;gap:10px;padding:13px 14px;border-top:1px solid var(--rand);background:var(--groen-licht);text-decoration:none;color:var(--tekst)}
 .cat-rij:active{background:var(--groen-mid)}
 .cat-rij>span:first-child{flex:1}
@@ -122,6 +122,27 @@ a.mini{text-decoration:none}
 .gegeten .laatst{color:var(--grijs);font-weight:600;font-size:.92rem}
 .gegeten.af .vink{background:var(--groen)}
 .sectie .nog{float:right;letter-spacing:0;text-transform:none;color:var(--roze);font-weight:800}
+
+.sugg{border:2px solid var(--paars);border-radius:14px;overflow:hidden;margin-bottom:14px;background:var(--wit)}
+.sugg-kop{background:var(--paars);color:#fff;font-weight:900;letter-spacing:2px;text-transform:uppercase;font-size:.8rem;padding:8px 14px}
+.sugg-recept{display:flex;flex-direction:column;gap:2px;padding:12px 14px;text-decoration:none;color:var(--tekst)}
+.sugg-recept b{color:var(--groen);font-size:1.15rem;font-weight:900}
+.sugg-recept span{color:var(--grijs);font-weight:600;font-size:.9rem}
+.sugg-recept .sugg-ok{color:var(--groen);font-weight:800}
+.sugg-onder{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--rand);background:var(--creme)}
+.sugg-onder .week{flex:1;font-size:.82rem;font-weight:700;color:var(--grijs)}
+.sugg-onder .week span{display:inline-block;margin:0 0 0 6px;padding:1px 7px;border-radius:6px;background:#fff;border:1px solid var(--rand);color:var(--tekst)}
+.sugg-onder .week span.vol{background:var(--groen);border-color:var(--groen);color:#fff}
+
+.dag{padding:10px 14px;border-top:1px solid var(--rand);background:var(--groen-licht)}
+.dag:nth-child(odd){background:var(--wit)}
+.dag-kop{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}
+.dag-kop b{color:var(--groen);min-width:80px}
+.dag-kop span{color:var(--grijs);font-size:.88rem;font-weight:600}
+.dag-keuze{display:flex;flex-wrap:wrap;gap:6px}
+.dag-keuze .chip{padding:4px 10px;font-size:.9rem}
+a.week{text-decoration:none}
+a.week u{color:var(--blauw);margin-left:6px;white-space:nowrap}
 .plakrij{display:flex;gap:8px}
 .plakrij input{flex:1;min-width:0}
 .totaal{padding:11px 12px;border-top:1px solid var(--rand);background:#e3f1ea;font-weight:700}
@@ -220,7 +241,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '3.3';
+const VERSIE = '3.7';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -239,6 +260,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const emoji = c => ({Rijst:'🍚',Pasta:'🍝',AVG:'🥔',Overige:'🍽️',Vlees:'🥩',Kip:'🍗',Vis:'🐟',Stamppot:'🍲'})[c] || '🍽️';
 
 let recepten = [];
+let dagboek = {};   // per dag: {cat, titel}
+const DAGBOEK_ID = '_dagboek', DAGBOEK_KEY = 'receptenpilot_dagboek';
 let filterCat = 'Alles';
 let filterSub = 'Alles';
 let alleenSnel = false;
@@ -265,6 +288,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'monchou-dessert', titel:'Romig monchou dessert met Bastogne en kersen', categorie:'Overige', sub:'Toetje', tijd:35, personen:4, foto:'', link:'https://www.leukerecepten.nl/recepten/romig-bastogne-dessert/',
+   ingredienten:['8 Bastogne koeken','200 g Monchou (of roomkaas)','250 ml slagroom','4 el suiker','1 el maïzena','350 g kersen op sap'],
+   stappen:['Laat de kersen uitlekken in een zeef. Vang het sap op.','Verwarm het sap met 2 el suiker in een pannetje.','Roer de maïzena los in 1 el water.','Kookt het sap zachtjes? Roer dan de maïzena erdoor. Laat de saus dik worden.','Laat de saus bijna afkoelen. Roer dan de kersen erdoor.','Mix de Monchou glad.','Doe de slagroom en 2 el suiker erbij. Mix tot het romig is.','Kruimel de koeken. Houd een beetje apart voor bovenop.','Verdeel de kruimels over de bodem van 4 glaasjes.','Doe de helft van de roommassa erop. Dan een laagje kersen.','Doe de rest van de roommassa erop. Dan weer een laagje kersen.','Strooi de rest van de kruimels erover.','Zet de glaasjes minstens 1 uur in de koelkast.'],
+   notitie:'Bron: leukerecepten.nl. Gebruik glaasjes van ongeveer 200 ml. Je kunt het van tevoren maken: doe de kersen en de kruimels bovenop pas vlak voor het serveren. Mascarpone kan ook in plaats van Monchou.'},
   {id:'babi-pangang', titel:'Babi pangang', categorie:'Rijst', sub:'Vlees', tijd:75, personen:4, foto:'', link:'https://brendakookt.nl/recepten/babi-pangang/',
    ingredienten:['500 g hamlappen (in reepjes)','2 uien','4 teentjes knoflook','3 cm verse gember','140 g tomatenpuree (2 blikjes)','150 g sweet chilisaus','3 el ketjap manis','1 tl sambal (naar smaak)','1/2 citroen (het sap)','3 el rietsuiker','100 ml water','1 groentebouillonblokje','1 el olie','300 g atjar tjampoer (uitgelekt)','300 g rijst of bami'],
    stappen:['Snipper de uien. Hak de knoflook fijn. Rasp de gember.','Snijd de hamlappen in reepjes.','Verwarm de olie in een stoofpan. Bak de ui en knoflook tot de ui glazig is.','Doe het vlees erbij. Bak het rondom bruin.','Voeg gember, tomatenpuree, sweet chilisaus, ketjap en sambal toe.','Doe er ook citroensap, rietsuiker, water en het bouillonblokje bij.','Roer alles goed door. Doe de deksel op de pan.','Laat het ongeveer 1 uur zachtjes stoven. Roer af en toe.','Kook ondertussen de rijst of bami.','Serveer met de atjar tjampoer.'],
@@ -353,7 +380,9 @@ const opslag = {
         this.fs = fs; this.au = au; this.db = fs.getFirestore(app); this.auth = au.getAuth(app); this.naam = 'Firebase';
         let eersteKeer = true, stop = null;
         const luister = () => stop = fs.onSnapshot(fs.collection(this.db,'recepten'), async snap => {
-          recepten = snap.docs.map(d => ({id:d.id, ...d.data()}));
+          const boek = snap.docs.find(d => d.id === DAGBOEK_ID);
+          dagboek = (boek && boek.data().dagen) || {};
+          recepten = snap.docs.filter(d => d.id !== DAGBOEK_ID).map(d => ({id:d.id, ...d.data()}));
           // nieuwe voorbeeldrecepten toevoegen (elk recept maar 1 keer per browser)
           if (eersteKeer){
             eersteKeer = false;
@@ -378,6 +407,7 @@ const opslag = {
         return;
       }catch(e){ console.error(e); toast('Firebase lukt niet, ik gebruik lokaal'); }
     }
+    try{ dagboek = JSON.parse(localStorage.getItem(DAGBOEK_KEY)) || {}; }catch{ dagboek = {}; }
     try{ recepten = JSON.parse(localStorage.getItem(LS_KEY)) || null; }catch{ recepten = null; }
     if (!recepten){
       // oude recepten meenemen naar de nieuwe indeling
@@ -405,6 +435,16 @@ const opslag = {
     sorteer();
   },
   bewaarLokaal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(recepten)); }catch{} },
+  async bewaarDagboek(){
+    const grens = dagNr(vandaag()) - 60;   // alleen de laatste 2 maanden bewaren
+    for (const d of Object.keys(dagboek)) if (dagNr(d) < grens) delete dagboek[d];
+    if (this.db){
+      try{ await this.fs.setDoc(this.fs.doc(this.db,'recepten',DAGBOEK_ID), {titel:'_dagboek', dagen:dagboek}); }
+      catch(e){ toast('Opslaan lukt niet'); throw e; }
+      return;
+    }
+    try{ localStorage.setItem(DAGBOEK_KEY, JSON.stringify(dagboek)); }catch{}
+  },
   async bewaar(r){
     if (this.db){
       try{ await this.fs.setDoc(this.fs.doc(this.db,'recepten',r.id), r); }catch(e){ toast('Opslaan lukt niet'); throw e; }
@@ -444,6 +484,67 @@ function schaal(regel, f){
 
 
 
+
+/* ---------- Suggestie voor vandaag ---------- */
+const WEEKMENU = {AVG:3, Pasta:2, Rijst:1};   // zo vaak per week
+const SUGG_KEY = 'receptenpilot_suggestie';
+const dagNr = iso => { const [j,m,d] = iso.split('-').map(Number); return Math.round(Date.UTC(j, m-1, d) / 864e5); };
+function datumMin(k){ const d = new Date(); d.setDate(d.getDate() - k); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function watGegeten(d){   // wat is er op dag d gegeten? eerst het dagboek, anders een aangevinkt recept
+  if (dagboek[d]) return dagboek[d].cat ? dagboek[d] : null;   // cat leeg = bewust weggehaald
+  const r = recepten.find(r => r.laatstGegeten === d || r.vorigGegeten === d);
+  return r ? {cat: r.categorie, titel: r.titel} : null;
+}
+function weekStand(){
+  const stand = {};
+  for (const c of Object.keys(WEEKMENU)) stand[c] = 0;
+  for (let k = 0; k < 7; k++){ const g = watGegeten(datumMin(k)); if (g && stand[g.cat] !== undefined) stand[g.cat]++; }
+  return stand;
+}
+function kiesSuggestie(behalve){
+  const nu = dagNr(vandaag());
+  const vrij = r => r.sub !== 'Toetje' && r.categorie !== 'Soep' && r.id !== behalve && !(r.laatstGegeten && nu - dagNr(r.laatstGegeten) < 14);
+  const stand = weekStand();
+  // groepen die nog tekort komen, de grootste achterstand eerst
+  const tekort = Object.keys(WEEKMENU).map(c => ({c, n: WEEKMENU[c] - stand[c]})).filter(x => x.n > 0)
+    .sort((a,b) => b.n - a.n || Math.random() - .5);
+  for (const {c} of tekort){
+    const kand = recepten.filter(r => r.categorie === c && vrij(r));
+    if (kand.length) return {r: kand[Math.floor(Math.random() * kand.length)], reden: c};
+  }
+  // weekmenu is vol (of niets vrij): kies uit alles wat 2 weken niet gegeten is
+  const rest = recepten.filter(vrij);
+  if (rest.length) return {r: rest[Math.floor(Math.random() * rest.length)], reden: tekort.length ? '' : 'vol'};
+  return null;
+}
+function suggestieVandaag(nieuw){
+  let opg = null; try{ opg = JSON.parse(localStorage.getItem(SUGG_KEY)); }catch{}
+  const nu = vandaag();
+  let r = opg && opg.datum === nu && !nieuw ? recepten.find(x => x.id === opg.id) : null;
+  if (r && r.laatstGegeten === nu) return {r, gegeten: true};
+  if (!r){
+    const k = kiesSuggestie(opg && opg.datum === nu ? opg.id : null);
+    if (!k) return null;
+    r = k.r; try{ localStorage.setItem(SUGG_KEY, JSON.stringify({datum: nu, id: r.id})); }catch{}
+  }
+  return {r};
+}
+function suggestieHtml(){
+  if (!recepten.length) return '';
+  const stand = weekStand(), gv = watGegeten(vandaag());
+  let sg = suggestieVandaag(false);
+  if (gv && !(sg && sg.gegeten)){   // vandaag al iets ingevuld (niet de suggestie)
+    const r = recepten.find(x => x.titel === gv.titel);
+    sg = r ? {r, gegeten: true} : {r: {id: '', titel: gv.titel || gv.cat, categorie: gv.titel ? gv.cat : 'zelf ingevuld'}, gegeten: true, los: true};
+  }
+  const balk = Object.keys(WEEKMENU).map(c => `<span class="${stand[c] >= WEEKMENU[c] ? 'vol' : ''}">${c} ${Math.min(stand[c], WEEKMENU[c])}/${WEEKMENU[c]}</span>`).join('');
+  return `<div class="sugg">
+    <div class="sugg-kop">${sg && sg.gegeten ? 'Vandaag gegeten' : 'Suggestie voor vandaag'}</div>
+    ${sg ? `<a class="sugg-recept" href="${sg.los ? '#week' : '#r/' + encodeURIComponent(sg.r.id)}"><b>${esc(sg.r.titel)}</b><span>${esc(sg.r.categorie||'')}${sg.r.sub ? ' · ' + esc(sg.r.sub) : ''}${sg.r.tijd ? ' · ' + sg.r.tijd + ' min' : ''}</span>${sg.gegeten ? '<span class="sugg-ok">Eet smakelijk! Morgen een nieuwe suggestie.</span>' : ''}</a>`
+         : `<div class="sugg-recept"><span>Geen suggestie: alles is de laatste 2 weken al gegeten.</span></div>`}
+    <div class="sugg-onder"><a class="week" href="#week">Laatste 7 dagen: ${balk} <u>aanpassen</u></a>${sg && !sg.gegeten ? `<button class="mini" id="anderSugg">Andere</button>` : ''}</div>
+  </div>`;
+}
 /* ---------- Beginscherm ---------- */
 let catOpen = false, catOpenBijStart = false;
 function toonHome(){
@@ -452,6 +553,7 @@ function toonHome(){
   const rij = (href, naam, n, uitleg) => `<a class="cat-rij" href="${href}"><span><b>${esc(naam)}</b>${uitleg ? ` <small>${esc(uitleg)}</small>` : ''}</span><span class="n">${n}</span><span class="pijl">›</span></a>`;
   $('#app').innerHTML = `
   <div class="home paneel">
+    ${suggestieHtml()}
     <div class="tegels">
       <button class="tegel hoofd" id="tZoek">Zoeken</button>
       <button class="tegel ${catOpen ? 'aan' : ''}" id="tCat">Categorieën <span class="pijl-klein">${catOpen ? '▲' : '▼'}</span></button>
@@ -468,6 +570,7 @@ function toonHome(){
       ${rij('#soort/Snel', 'Snel klaar', snel, '30 min of korter')}
     </div>
   </div>`;
+  if ($('#anderSugg')) $('#anderSugg').onclick = () => { suggestieVandaag(true); toonHome(); };
   $('#tCat').onclick = () => { catOpen = !catOpen; toonHome(); if (catOpen) $('#catLijst').scrollIntoView({behavior:'smooth', block:'nearest'}); };
   // zoeken: toetsenbord direct openen (ook op iPhone)
   $('#tZoek').onclick = () => {
@@ -477,6 +580,37 @@ function toonHome(){
   };
 }
 
+
+/* ---------- Wat hebben we gegeten? (laatste 7 dagen) ---------- */
+function toonWeek(){
+  const dagen = ['zo','ma','di','wo','do','vr','za'];
+  const rijen = [];
+  for (let k = 0; k < 7; k++){
+    const d = datumMin(k), dt = new Date(); dt.setDate(dt.getDate() - k);
+    const naam = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : dagen[dt.getDay()] + ' ' + dagMaand(d);
+    const g = watGegeten(d);
+    rijen.push(`<div class="dag">
+      <div class="dag-kop"><b>${naam}</b>${g && g.titel ? `<span>${esc(g.titel)}</span>` : g ? '' : '<span>nog niets ingevuld</span>'}</div>
+      <div class="dag-keuze">${CATEGORIEEN.map(c => `<button class="chip ${g && g.cat === c ? 'aan' : ''}" data-d="${d}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    </div>`);
+  }
+  $('#app').innerHTML = `
+  <button class="terug" onclick="location.hash=''">← Start</button>
+  <section class="paneel">
+    <div class="paneel-kop"><h2>Wat hebben we gegeten?</h2></div>
+    <div class="rij" style="background:var(--wit)">Tik per dag aan wat jullie gegeten hebben. Nog een keer tikken = weghalen.<br>Doel per week: ${Object.entries(WEEKMENU).map(([c,n]) => n + 'x ' + c).join(', ')}.</div>
+    ${rijen.join('')}
+  </section>`;
+  $('#app').querySelectorAll('.dag-keuze .chip').forEach(b => b.onclick = async () => {
+    const d = b.dataset.d, c = b.dataset.c, g = watGegeten(d);
+    if (g && g.cat === c){
+      dagboek[d] = {cat: '', titel: ''};          // weghalen (ook als het van een recept kwam)
+    } else dagboek[d] = {cat: c, titel: ''};
+    const y = scrollY;
+    try{ await opslag.bewaarDagboek(); }catch{ return; }
+    toonWeek(); scrollTo(0, y);
+  });
+}
 /* ---------- Instellingen ---------- */
 function toonInstellingen(){
   $('#app').innerHTML = `
@@ -568,6 +702,7 @@ function render(behoud){
   if (h === '#web') return toonForm(null, true);
   if (h.startsWith('#edit/')) return toonForm(decodeURIComponent(h.slice(6)));
   if (h === '#instellingen') return toonInstellingen();
+  if (h === '#week') return toonWeek();
   if (h.startsWith('#cat/') || h.startsWith('#soort/')){
     const naam = decodeURIComponent(h.split('/')[1]);
     filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false; zoekTekst = ''; $('#zoek').value = '';
@@ -682,6 +817,9 @@ function toonRecept(id){
       ? {...r, laatstGegeten: r.vorigGegeten || '', vorigGegeten: ''}       // vinkje weer uit: vorige datum terug
       : {...r, vorigGegeten: r.laatstGegeten || '', laatstGegeten: nu};
     try{ await opslag.bewaar(nieuw); }catch{ return; }
+    if (nieuw.laatstGegeten === nu) dagboek[nu] = {cat: r.categorie, titel: r.titel};
+    else if (dagboek[nu] && dagboek[nu].titel === r.titel) delete dagboek[nu];
+    opslag.bewaarDagboek().catch(()=>{});
     toast(nieuw.laatstGegeten === nu ? 'Genoteerd: vandaag gegeten' : 'Vinkje weggehaald');
     toonRecept(id); scrollTo(0, y);
   };

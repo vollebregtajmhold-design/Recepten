@@ -219,11 +219,12 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '2.8';
+const VERSIE = '3.2';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
-const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
+const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
 const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje'];                 // soort (subrubriek)
+const SOEPEN = ['erwtensoep','kerriesoep'];   // naar hoofdgroep Soep
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
 const LS_KEY = 'receptenpilot_v2';
 const OUDE_KEY = 'receptenpilot_v1';
@@ -275,7 +276,7 @@ const VOORBEELD = [
    ingredienten:['600 g varkensfricandeau of varkensfilet (1 stuk)','1 grote appel','75 g gedroogde cranberry\'s','50 g walnoten (grof gehakt)','3 el paneermeel','1 tl tijm','1 klontje boter','1 snufje peper en zout'],
    stappen:['Haal het vlees 30 minuten van tevoren uit de koelkast.','Verwarm de oven voor op 170 °C.','Snijd de appel in kleine blokjes. Meng met cranberry\'s, walnoten en paneermeel.','Snijd het vlees in de lengte open. Niet helemaal doorsnijden! Klap het open als een boek.','Maak het vlees wat platter, bijvoorbeeld met een deegroller.','Strooi peper, zout en tijm op het vlees.','Verdeel de vulling over het vlees. Laat aan één kant een paar cm vrij.','Rol het vlees strak op. Bind het om de 2 cm vast met rolladetouw.','Bak de rollade 5 minuten rondom bruin in de boter.','Leg de rollade in een ovenschaal. Giet het bakvet erover.','Bak de rollade ongeveer 40 minuten in de oven. Schep af en toe bakvet over het vlees.','Meet na 35 minuten met een vleesthermometer. Het midden moet 70 °C zijn.','Laat de rollade 10 minuten rusten onder aluminiumfolie.','Haal het touw eraf. Snijd de rollade in plakken.'],
    notitie:'Bron: leukerecepten.nl. Je kunt de rollade een dag van tevoren vullen en oprollen. Lekker met aardappeltjes en wortels uit de oven.'},
-  {id:'kerriesoep', titel:'Kerriesoep met kip', categorie:'Overige', sub:'Kip', tijd:35, personen:4, foto:'',
+  {id:'kerriesoep', titel:'Kerriesoep met kip', categorie:'Soep', sub:'Kip', tijd:35, personen:4, foto:'',
    ingredienten:['400 g kipfilet','1 ui','1 prei','2 el kerriepoeder','40 g boter','40 g bloem','1,25 l kippenbouillon (3 blokjes)','200 ml kokosmelk of kookroom','100 g rijst','1 snufje peper en zout','1 handje verse peterselie'],
    stappen:['Kook de rijst volgens de verpakking.','Snijd de kip in kleine blokjes.','Snipper de ui. Snijd de prei in dunne ringen.','Smelt de boter in een soeppan. Bak de ui en prei 3 minuten.','Doe de kerriepoeder erbij. Bak 1 minuut mee.','Roer de bloem erdoor. Bak 1 minuut.','Giet de bouillon er beetje bij beetje bij. Roer steeds goed.','Doe de kip in de soep. Laat 10 minuten zachtjes koken.','Roer de kokosmelk of room erdoor.','Doe de rijst in de soep. Breng op smaak met peper en zout.','Strooi er peterselie over.'],
    notitie:'Wil je hem pittiger? Doe er een snufje sambal of chilipoeder bij.'},
@@ -315,7 +316,7 @@ const VOORBEELD = [
    ingredienten:['500 g kipfilet','300 g rijst','1 ui','1 rode paprika','2 el kerriepoeder','400 ml kokosmelk','1 el olie'],
    stappen:['Kook de rijst volgens de verpakking.','Snijd de kip in blokjes. Snijd ui en paprika.','Bak de kip goudbruin in olie.','Voeg ui, paprika en kerrie toe. Bak 3 minuten.','Giet de kokosmelk erbij. Laat 10 minuten zachtjes koken.'],
    notitie:''},
-  {id:'erwtensoep', titel:'Erwtensoep', categorie:'Overige', sub:'Vlees', tijd:150, personen:6, foto:'',
+  {id:'erwtensoep', titel:'Erwtensoep', categorie:'Soep', sub:'Vlees', tijd:150, personen:6, foto:'',
    ingredienten:['500 g spliterwten','2 l water','1 rookworst','300 g speklappen','1 knolselderij','2 winterwortels','2 preien','2 uien','2 bouillonblokjes'],
    stappen:['Spoel de spliterwten af.','Kook de erwten met de speklappen in het water. Laat 1 uur zachtjes koken.','Snijd de groenten in kleine stukjes.','Haal het spek eruit. Doe de groenten en bouillonblokjes in de pan.','Laat nog 1 uur zachtjes koken. Roer af en toe.','Verwarm de rookworst 10 minuten mee. Snijd worst en spek in plakjes.'],
    notitie:'De dag erna is de soep nog lekkerder.'},
@@ -345,6 +346,8 @@ const opslag = {
             const nieuw = VOORBEELD.filter(v => !recepten.some(r => r.id === v.id) && (leeg || !gezien.includes(v.id)));
             for (const v of nieuw) await fs.setDoc(fs.doc(this.db,'recepten',v.id), v).catch(()=>{});
             try{ localStorage.setItem(GEZIEN_KEY, JSON.stringify(VOORBEELD.map(v => v.id))); }catch{}
+            for (const r of recepten.filter(r => SOEPEN.includes(r.id) && r.categorie === 'Overige'))
+              await fs.setDoc(fs.doc(this.db,'recepten',r.id), {...r, categorie:'Soep'}).catch(()=>{});
           }
           sorteer(); render(true);
         }, e => { console.error(e); if (this.ingelogd) toast('Kan recepten niet laden'); });
@@ -379,6 +382,7 @@ const opslag = {
     }
     // nieuwe voorbeeldrecepten toevoegen (niet de recepten die je zelf hebt verwijderd)
     let weg = []; try{ weg = JSON.parse(localStorage.getItem(WEG_KEY)) || []; }catch{}
+    recepten = recepten.map(r => SOEPEN.includes(r.id) && r.categorie === 'Overige' ? {...r, categorie:'Soep'} : r);
     const erbij = VOORBEELD.filter(v => !recepten.some(r => r.id === v.id) && !weg.includes(v.id));
     if (erbij.length){ recepten.push(...structuredClone(erbij)); this.bewaarLokaal(); }
     sorteer();
@@ -424,7 +428,7 @@ function schaal(regel, f){
 
 
 /* ---------- Beginscherm ---------- */
-let catOpen = false;
+let catOpen = false, catOpenBijStart = false;
 function toonHome(){
   const tel = (c, sb) => recepten.filter(r => (!c || r.categorie === c) && (!sb || r.sub === sb)).length;
   const snel = recepten.filter(r => r.tijd && r.tijd <= 30).length;
@@ -534,7 +538,7 @@ function render(behoud){
   const app = $('#app');
   $('#bron').textContent = opslag.naam === 'Firebase' ? 'Firebase' : 'lokaal';
   const lijstScherm = h === '#lijst' || h === '#zoek';
-  $('#subbalk').style.display = lijstScherm ? '' : 'none';
+  $('#subbalk').style.display = h === '#zoek' ? '' : 'none';   // zoekbalk alleen bij Zoeken
   $('#chips').style.display = h === '#zoek' ? 'none' : '';
   $('#subbalk').classList.toggle('vast', h === '#zoek');
   $('#fab').style.display = lijstScherm ? '' : 'none';
@@ -554,8 +558,9 @@ function render(behoud){
     history.replaceState(null, '', '#lijst'); return render();
   }
   if (lijstScherm){ toonLijst(); if (!behoud) window.scrollTo(0,0); return; }
+  if (!behoud){ catOpen = catOpenBijStart; catOpenBijStart = false; }   // naar Start = groepen dicht (behalve via Terug)
   toonHome();
-  window.scrollTo(0,0);
+  if (!behoud) window.scrollTo(0,0);
 }
 
 function toonLijst(){
@@ -572,11 +577,13 @@ function toonLijst(){
     (!alleenSnel || (r.tijd && r.tijd <= 30)) &&
     (!q || score(r, q) > 0));
   if (q) lijst.sort((a,b) => score(b,q) - score(a,q) || a.titel.localeCompare(b.titel,'nl'));
+  const vanCat = filterCat !== 'Alles' || filterSub !== 'Alles' || alleenSnel;
   const kop = [filterCat==='Alles'?'':filterCat, filterSub==='Alles'?'':filterSub.toLowerCase(), alleenSnel?'(snel)':''].filter(Boolean).join(' · ');
   $('#app').innerHTML = `
   <section class="paneel">
     <div class="paneel-kop">
       <h2>${kop ? esc(kop) : 'Wat eten we vanavond?'}</h2>
+      <button class="mini" id="terugKnop">Terug</button>
       <a class="mini" href="#">Start</a>
     </div>
     ${lijst.length ? `<div class="lijst">${lijst.map(r => `
@@ -590,7 +597,8 @@ function toonLijst(){
       <a class="knop paars" href="https://www.google.com/search?q=${encodeURIComponent('site:brendakookt.nl/recepten ' + zoekTekst.trim())}" target="_blank" rel="noopener">Brenda Kookt</a>
     </div>` : ''}
   </section>`;
-
+  // Terug: vanuit een categorie terug naar Start met de groepen open
+  $('#terugKnop').onclick = () => { catOpenBijStart = vanCat && location.hash !== '#zoek'; location.hash = ''; };
 }
 
 function toonRecept(id){
@@ -833,7 +841,7 @@ $('#importBestand').onchange = async e => {
   e.target.value = '';
 };
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('aan'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('aan'), 2000); }
-window.help = () => alert('Recepten-Pilot\n\n• Zoek op naam of ingrediënt.\n• Kies een hoofdgroep (Rijst, Pasta, AVG, Overige) en een soort (Vlees, Kip, Vis, Stamppot, Toetje).\n• AVG = aardappelen, vlees/vis en groente.\n• Tik op een recept om het te openen.\n• Tik op een ingrediënt of stap om af te vinken.\n• Met + en − reken je om naar meer of minder personen.\n• Met de roze + maak je een nieuw recept.');
+window.help = () => alert('Recepten-Pilot\n\n• Zoek op naam of ingrediënt.\n• Kies een hoofdgroep (Rijst, Pasta, AVG, Soep, Overige) en een soort (Vlees, Kip, Vis, Stamppot, Toetje).\n• AVG = aardappelen, vlees/vis en groente.\n• Tik op een recept om het te openen.\n• Tik op een ingrediënt of stap om af te vinken.\n• Met + en − reken je om naar meer of minder personen.\n• Met de roze + maak je een nieuw recept.');
 
 /* ---------- Start ---------- */
 (() => {   // recept gedeeld via Android "Delen"
@@ -852,7 +860,7 @@ $('#chips').addEventListener('click', e => {
   if (b.dataset.snel) alleenSnel = !alleenSnel;
   toonLijst();
 });
-addEventListener('hashchange', render);
+addEventListener('hashchange', () => render());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock === null) {/* opnieuw aanzetten kan via knop */} });
 await opslag.start();
 render();

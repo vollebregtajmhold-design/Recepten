@@ -243,7 +243,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '4.5';
+const VERSIE = '4.6';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -290,6 +290,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'vanillecake', titel:'Cake (vanille)', categorie:'Overige', sub:'Taart en cake', tijd:85, personen:12, foto:'', link:'https://www.leukerecepten.nl/recepten/basis-cake/',
+   ingredienten:['240 g roomboter, zacht (+ om in te vetten)','240 g suiker','8 g vanillesuiker','4 grote eieren (op kamertemperatuur)','280 g zelfrijzend bakmeel','1 snufje zout'],
+   stappen:['Verwarm de oven voor op 175 °C (boven- en onderwarmte, geen hetelucht).','Vet de cakevorm (ongeveer 30 cm) in. Leg bakpapier op de bodem.','Mix de zachte boter met de suiker en vanillesuiker 4 à 5 minuten tot het licht en romig is.','Doe de eieren er één voor één bij. Mix na elk ei kort.','Zeef het bakmeel en het zout erbij.','Mix op een lage stand, net tot je geen droge plekjes meer ziet. Niet te lang mixen.','Doe het beslag in de vorm. Strijk de bovenkant glad.','Tik de vorm één keer op het aanrecht. Zo gaan grote luchtbellen eruit.','Bak de cake 55 à 60 minuten in het midden van de oven. Doe de ovendeur niet open.','Prik na 50 minuten met een satéprikker in het midden. Droog? Dan is hij klaar. Nog nat? Bak nog 5 minuten.','Laat de cake 10 minuten in de vorm afkoelen.','Stort hem op een rooster. Snijd hem als hij bijna helemaal koud is.'],
+   notitie:'Bron: leukerecepten.nl. Ongeveer 12 plakken. Bewaren: ingepakt, ongeveer 1 week buiten de koelkast. In plakken invriezen kan tot 3 maanden.'},
   {id:'appeltaart-klassiek', titel:'Appeltaart (klassiek)', categorie:'Overige', sub:'Taart en cake', tijd:170, personen:12, foto:'', link:'https://www.leukerecepten.nl/recepten/appeltaart-recept/',
    ingredienten:['250 g koude roomboter (+ om in te vetten)','200 g witte basterdsuiker','1/2 ei (voor het deeg)','350 g bloem (+ om te bestuiven)','5 g zout','8 g bakpoeder','1,5 kg appels (jonagold of goudreinet)','100 g walnoten of pecannoten','80 g fijne suiker','30 g custardpoeder','8 g kaneel','100 g rozijnen (mag je weglaten)','250 g amandelspijs (+ 1/2 ei)','4 eierkoeken','1 ei (om te bestrijken)'],
    stappen:['Verwarm de oven voor op 180 °C (hetelucht).','Deeg: mix suiker en boter in de keukenmachine. Doe het halve ei erbij.','Voeg bloem, bakpoeder en zout toe. Mix kort tot een deeg.','Wikkel het deeg in folie. Leg het minstens 1 uur in de koelkast (of 20 minuten in de vriezer).','Vulling: schil de appels, haal het klokhuis eruit en snijd ze in stukjes.','Meng de appels met suiker, kaneel, custardpoeder, noten en rozijnen.','Leg bakpapier op de bodem van de springvorm (22–24 cm). Vet de rand in.','Kneed het deeg kort. Rol het uit en snijd een rondje voor de bodem. Leg het in de vorm.','Snijd brede repen deeg voor de rand. Druk ze goed vast. Houd deeg over voor bovenop.','Kneed de amandelspijs (met het halve ei). Rol uit en leg een rondje op de bodem.','Snijd 2 eierkoeken in plakjes en leg ze op de spijs. Verkruimel de rest door de appels.','Schep de appels in de vorm. Druk licht aan.','Rol de rest van het deeg uit. Leg repen als een rooster over de taart.','Bestrijk de bovenkant met losgeklopt ei.','Bak ongeveer 80 minuten tot hij goudbruin is. Te snel bruin? Leg er losjes folie over.','Laat de taart helemaal afkoelen. Haal dan pas de springvorm eraf.'],

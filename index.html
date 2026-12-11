@@ -243,7 +243,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '4.6';
+const VERSIE = '4.7';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -290,6 +290,14 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'andijviestamppot', titel:'Andijviestamppot met spekjes', categorie:'AVG', sub:'Stamppot', tijd:35, personen:2, foto:'', link:'https://www.leukerecepten.nl/recepten/andijviestamppot-met-spekjes/',
+   ingredienten:['600 g kruimige aardappelen','400 g andijvie (fijngesneden)','250 g spekjes','1 ui','100 ml melk','1 klontje boter','1 snufje peper en zout'],
+   stappen:['Schil de aardappelen. Kook ze in 15 à 20 minuten gaar.','Snipper de ui.','Bak de spekjes en de ui in een droge pan tot ze knapperig zijn.','Verwarm de melk.','Giet de aardappelen af. Stamp ze fijn.','Roer de warme melk, boter, peper en zout erdoor.','Doe de rauwe andijvie er beetje bij beetje bij. Roer goed.','Laat het een paar minuten warm worden, tot de andijvie een beetje slinkt.','Schep de spekjes en ui erdoor of leg ze erop.'],
+   notitie:'Bron: leukerecepten.nl. Lekker met appelmoes en een gehaktbal. Extra smaak: een snufje nootmuskaat of mosterdzaad.'},
+  {id:'gehaktbal-jus', titel:'Gehaktballen met echte jus', categorie:'AVG', sub:'Vlees', tijd:45, personen:4, foto:'', link:'https://www.kokenmetkarin.nl/?p=15438',
+   ingredienten:['400 g half-om-half gehakt','1 grote ui','1/2 bosje platte peterselie','3 el paneermeel','1 ei (losgeklopt)','1 el Dijon-mosterd (voor de ballen)','1 snufje nootmuskaat','1 el bloem (+ extra om te bestuiven)','4 g zout','flink wat zwarte peper','125 g roomboter (voor het bakken en de jus)','1 el tomatenpuree','1/2 el Dijon-mosterd (voor de jus)','1/2 tl bloem (voor de jus)','100 ml warm water (of een scheutje wijn en water)'],
+   stappen:['Smelt de boter heel zachtjes in een steelpan. Doe 1 el in een braadpan.','Snipper de ui. Houd 1 volle el ui apart voor de jus.','Bak de rest van de ui 5 minuten zachtjes in de braadpan.','Hak de peterselie fijn.','Kneed het gehakt goed met paneermeel, ei, mosterd, nootmuskaat, peterselie, zout, peper en de gebakken ui. Te nat? Doe er wat paneermeel bij.','Maak 4 gladde ballen zonder scheurtjes. Rol ze licht door de bloem.','Giet de gesmolten boter langzaam in de braadpan. Houd het witte bezinksel tegen met een lepel (dat verbrandt snel).','Maak de boter goed heet. Bak de ballen rondom bruin, ongeveer 5 minuten. Haal ze uit de pan.','Jus: doe de apart gehouden ui, tomatenpuree, mosterd en een snufje bloem in de pan. Roer en laat even pruttelen.','Blus af met het warme water (of eerst wat wijn, dan water). Roer de aanbaksels los.','Leg de ballen terug. Doe de deksel er schuin op.','Laat de ballen 20 à 25 minuten zachtjes garen.'],
+   notitie:'Bron: kokenmetkarin.nl. Echte jus van roomboter, zonder pakje. Kneed het gehakt goed, dan blijven de ballen heel. Over jus? Vries hem in in een ijsblokjesbakje.'},
   {id:'vanillecake', titel:'Cake (vanille)', categorie:'Overige', sub:'Taart en cake', tijd:85, personen:12, foto:'', link:'https://www.leukerecepten.nl/recepten/basis-cake/',
    ingredienten:['240 g roomboter, zacht (+ om in te vetten)','240 g suiker','8 g vanillesuiker','4 grote eieren (op kamertemperatuur)','280 g zelfrijzend bakmeel','1 snufje zout'],
    stappen:['Verwarm de oven voor op 175 °C (boven- en onderwarmte, geen hetelucht).','Vet de cakevorm (ongeveer 30 cm) in. Leg bakpapier op de bodem.','Mix de zachte boter met de suiker en vanillesuiker 4 à 5 minuten tot het licht en romig is.','Doe de eieren er één voor één bij. Mix na elk ei kort.','Zeef het bakmeel en het zout erbij.','Mix op een lage stand, net tot je geen droge plekjes meer ziet. Niet te lang mixen.','Doe het beslag in de vorm. Strijk de bovenkant glad.','Tik de vorm één keer op het aanrecht. Zo gaan grote luchtbellen eruit.','Bak de cake 55 à 60 minuten in het midden van de oven. Doe de ovendeur niet open.','Prik na 50 minuten met een satéprikker in het midden. Droog? Dan is hij klaar. Nog nat? Bak nog 5 minuten.','Laat de cake 10 minuten in de vorm afkoelen.','Stort hem op een rooster. Snijd hem als hij bijna helemaal koud is.'],

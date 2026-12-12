@@ -145,6 +145,11 @@ a.mini{text-decoration:none}
 .dag-keuze{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:480px}
 .dag-keuze .chip{padding:6px 2px;font-size:.86rem;text-align:center;min-width:0;border-radius:7px}
 a.week{text-decoration:none}
+
+.foto-veld{display:grid;gap:8px}
+.foto-veld .lbl{font-weight:800;color:var(--groen);font-size:.92rem}
+.foto-veld img{width:100%;max-width:420px;aspect-ratio:16/10;object-fit:cover;border-radius:10px;border:2px solid var(--rand)}
+.foto-knoppen{display:flex;gap:8px;flex-wrap:wrap}
 .plakrij{display:flex;gap:8px}
 .plakrij input{flex:1;min-width:0}
 .totaal{padding:11px 12px;border-top:1px solid var(--rand);background:#e3f1ea;font-weight:700}
@@ -243,7 +248,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '4.7';
+const VERSIE = '4.9';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -476,7 +481,7 @@ const opslag = {
     if (erbij.length){ recepten.push(...structuredClone(erbij)); this.bewaarLokaal(); }
     sorteer();
   },
-  bewaarLokaal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(recepten)); }catch{} },
+  bewaarLokaal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(recepten)); }catch{ toast('Opslag op dit toestel is vol'); } },
   async bewaarDagboek(){
     const grens = dagNr(vandaag()) - 60;   // alleen de laatste 2 maanden bewaren
     for (const d of Object.keys(dagboek)) if (dagNr(d) < grens) delete dagboek[d];
@@ -845,6 +850,7 @@ function toonRecept(id){
         <button class="knop paars" id="wakker">${wakeLock ? 'Scherm blijft aan' : 'Scherm aan houden'}</button>
         <button class="knop licht" id="reset">Opnieuw</button>
         <button class="knop licht" onclick="window.print()">Print</button>
+        <button class="knop licht" id="fotoKnop">${r.foto ? 'Andere foto' : 'Foto toevoegen'}</button>
         <button class="knop licht" onclick="location.hash='#edit/${encodeURIComponent(id)}'">Wijzig</button>
         <button class="knop rood" id="verwijder">Verwijderen</button>
       </div>
@@ -856,6 +862,11 @@ function toonRecept(id){
   $('#app').querySelectorAll('.pers button').forEach(b => b.onclick = () => { porties[id] = Math.max(1, porties[id] + +b.dataset.p); bewaarVinkjes(); const y=scrollY; toonRecept(id); scrollTo(0,y); });
   $('#reset').onclick = () => { A.i.clear(); A.s.clear(); porties[id] = r.personen || 1; bewaarVinkjes(); toonRecept(id); toast('Alle vinkjes gewist'); };
   $('#wakker').onclick = () => laatWakker(!wakeLock, id);
+  $('#fotoKnop').onclick = async () => {
+    const data = await kiesFoto(); if (!data) return;
+    try{ await opslag.bewaar({...r, foto: data}); }catch{ return; }
+    toast('Foto opgeslagen'); toonRecept(id); scrollTo(0,0);
+  };
   $('#gegeten').onclick = async () => {
     const nu = vandaag(), y = scrollY;
     const nieuw = r.laatstGegeten === nu
@@ -910,7 +921,16 @@ function toonForm(id, web){
         <label>Personen<input name="personen" type="number" min="1" inputmode="numeric" value="${esc(v.personen)}"></label>
       </div>
       <label>Link naar origineel recept <span class="hint">Mag leeg.</span><input name="link" type="url" value="${esc(v.link||'')}" placeholder="https://…"></label>
-      <label>Foto (link) <span class="hint">Mag leeg.</span><input name="foto" type="url" value="${esc(v.foto)}" placeholder="https://…"></label>
+      <div class="foto-veld">
+        <span class="lbl">Foto <span class="hint">Mag leeg. Kopieer een foto op een andere site en druk hier Ctrl+V, of tik op Plak foto.</span></span>
+        <input type="hidden" name="foto" value="${esc(v.foto)}">
+        <img id="fotoVoorbeeld" src="${esc(v.foto)}" alt="" ${v.foto ? '' : 'hidden'}>
+        <div class="foto-knoppen">
+          <button class="knop paars" type="button" id="fotoKies">${v.foto ? 'Andere foto' : 'Foto maken of kiezen'}</button>
+          <button class="knop licht" type="button" id="fotoPlak">Plak foto</button>
+          <button class="knop rood" type="button" id="fotoWeg" ${v.foto ? '' : 'hidden'}>Foto weghalen</button>
+        </div>
+      </div>
       <label>Ingrediënten <span class="hint">Eén per regel. Begin met een getal, dan rekent de app mee. Bijv. "200 g bloem"</span>
         <textarea name="ingredienten">${esc((v.ingredienten||[]).join('\n'))}</textarea></label>
       <label>Stappen <span class="hint">Eén stap per regel.</span>
@@ -936,6 +956,12 @@ function toonForm(id, web){
     delete porties[nieuw.id];
     toast('Opgeslagen ✓');
     location.hash = '#r/' + encodeURIComponent(nieuw.id);
+  };
+  // foto kiezen
+  $('#fotoKies').onclick = async () => { const data = await kiesFoto(); if (data) zetFormFoto(data); };
+  $('#fotoPlak').onclick = async () => { const d = await fotoUitKlembord(); if (d) zetFormFoto(d); else toast('Geen foto gevonden. Kopieer eerst een foto.'); };
+  $('#fotoWeg').onclick = () => {
+    $('#form').foto.value = ''; $('#fotoVoorbeeld').hidden = true; $('#fotoWeg').hidden = true; $('#fotoKies').textContent = 'Foto maken of kiezen';
   };
   if (!r){
     const plak = async (veld, alleenLink) => {
@@ -1016,6 +1042,76 @@ function leesRecept(tekst, link){
 /* ---------- Datum 'laatst gegeten' ---------- */
 function vandaag(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function dagMaand(iso){ const [j,m,d] = iso.split('-'); return (+d) + '-' + (+m); }
+
+/* ---------- Foto kiezen en verkleinen ---------- */
+function kiesFoto(){
+  return new Promise(resolve => {
+    const inp = Object.assign(document.createElement('input'), {type:'file', accept:'image/*'});
+    inp.onchange = async () => {
+      const file = inp.files && inp.files[0]; if (!file){ resolve(null); return; }
+      try{ resolve(await verklein(file)); }catch(e){ console.error(e); toast('Deze foto lukt niet'); resolve(null); }
+    };
+    inp.click();
+  });
+}
+async function verklein(file){
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((ok, fout) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fout; i.src = url; });
+  let max = 1000, kwaliteit = .75, data = '';
+  for (let poging = 0; poging < 6; poging++){
+    const schaal = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * schaal); c.height = Math.round(img.naturalHeight * schaal);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    data = c.toDataURL('image/jpeg', kwaliteit);
+    if (data.length < 400000) break;          // ruim onder de grens van Firebase (1 MB per recept)
+    max = Math.round(max * .8); kwaliteit = Math.max(.5, kwaliteit - .08);
+  }
+  URL.revokeObjectURL(url);
+  return data;
+}
+
+/* ---------- Foto plakken (Ctrl+V of knop) ---------- */
+function zetFormFoto(data){
+  const f = $('#form'); if (!f) return;
+  f.foto.value = data;
+  $('#fotoVoorbeeld').src = data; $('#fotoVoorbeeld').hidden = false; $('#fotoWeg').hidden = false; $('#fotoKies').textContent = 'Andere foto';
+  toast('Foto geplakt');
+}
+const isFotoLink = t => /^https?:\/\/\S+\.(jpe?g|png|webp|gif|avif)(\?\S*)?$/i.test(t.trim());
+async function fotoUitKlembord(){   // via de knop (ook op mobiel)
+  try{
+    if (navigator.clipboard && navigator.clipboard.read){
+      for (const item of await navigator.clipboard.read()){
+        const type = item.types.find(t => t.startsWith('image/'));
+        if (type) return await verklein(await item.getType(type));
+      }
+    }
+    const t = navigator.clipboard && navigator.clipboard.readText ? await navigator.clipboard.readText() : '';
+    if (t && isFotoLink(t)) return t.trim();
+  }catch(e){ console.error(e); }
+  return null;
+}
+// Ctrl+V / Cmd+V ergens in een recept of het formulier
+document.addEventListener('paste', async e => {
+  const h = location.hash;
+  const inForm = h === '#nieuw' || h === '#web' || h.startsWith('#edit/');
+  const inRecept = h.startsWith('#r/');
+  if (!inForm && !inRecept) return;
+  const cd = e.clipboardData; if (!cd) return;
+  const file = [...cd.files].find(f => f.type.startsWith('image/'));
+  const tekst = cd.getData('text/plain') || '';
+  // gewone tekst in een tekstvak niet onderscheppen
+  if (!file && !isFotoLink(tekst)) return;
+  if (!file && e.target.matches && e.target.matches('input, textarea') && e.target.name !== 'foto') return;
+  e.preventDefault();
+  const data = file ? await verklein(file).catch(() => null) : tekst.trim();
+  if (!data){ toast('Deze foto lukt niet'); return; }
+  if (inForm) return zetFormFoto(data);
+  const r = recepten.find(x => x.id === decodeURIComponent(h.slice(3))); if (!r) return;
+  try{ await opslag.bewaar({...r, foto: data}); }catch{ return; }
+  toast('Foto opgeslagen'); toonRecept(r.id); scrollTo(0,0);
+});
 /* ---------- Extra's ---------- */
 async function laatWakker(aan, id){
   try{

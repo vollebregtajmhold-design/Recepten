@@ -248,7 +248,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '5.2';
+const VERSIE = '5.3';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -295,6 +295,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'wraps-zalm', titel:'Wraps met zalm', categorie:'Overige', sub:'Vis', tijd:25, personen:2, foto:'', link:'https://www.leukerecepten.nl/recepten/wraps-met-zalm/',
+   ingredienten:['4 middelgrote wraps (of 2 grote)','200 g gerookte zalm','100 g sla','125 g kruidenroomkaas','1 bosje verse bieslook','2 el pijnboompitten (geroosterd)'],
+   stappen:['Rooster de pijnboompitten kort in een droge pan.','Knip de bieslook fijn.','Besmeer de wraps met de kruidenroomkaas. Houd een klein beetje over.','Leg er sla en zalm op.','Strooi de pijnboompitten en de bieslook erover.','Rol de wraps strak op. Plak de rand dicht met een beetje roomkaas.','Wikkel ze in aluminiumfolie. Leg ze minstens 1 uur in de koelkast (een nacht mag ook).','Eet ze heel, of snijd ze in plakjes van 2 cm als hapje. Steek er eventueel een prikker in.'],
+   notitie:'Bron: leukerecepten.nl. Heel als lunch of licht avondeten met een salade. In plakjes geeft het ongeveer 24 hapjes. Haal ze 30 minuten van tevoren uit de koelkast. Ook lekker met komkommer, of met rucola en citroenrasp.'},
   {id:'appelkruimel-cheesecake', titel:'Appelkruimel cheesecake met karamel', categorie:'Overige', sub:'Taart en cake', tijd:60, personen:8, foto:'', link:'https://brendakookt.nl/recepten/appelkruimel-cheesecake-met-karamel/',
    ingredienten:['80 g speculaas (fijngemaakt, voor de bodem)','40 g roomboter (voor de bodem)','300 g roomkaas','70 g poedersuiker','1/2 citroen (het sap)','2 middelgrote eieren','1/2 tl vanille-extract','1,5 goudreinet (of 2 Granny Smith)','70 g lichtbruine basterdsuiker','1 tl kaneel','30 g speculaas (grof gebroken, voor de kruimels)','45 g bloem','60 g roomboter (voor de kruimels)','2 el dulce de leche of karamelsaus (mag je weglaten)'],
    stappen:['Verwarm de oven voor op 150 °C.','Leg bakpapier op de bodem van een springvorm (18 cm). Vet de rand in.','Bodem: smelt 40 g boter. Roer de fijne speculaas erdoor.','Druk dit stevig op de bodem van de vorm. Bak 5 minuten. Laat afkoelen.','Vulling: klop de roomkaas met poedersuiker, citroensap en vanille.','Doe de eieren er één voor één bij. Klop na elk ei kort.','Appel: snijd de appels in blokjes. Doe er een scheutje citroensap over.','Meng de appel met 1,5 el basterdsuiker en de kaneel.','Kruimels: wrijf bloem, grove speculaas, 60 g boter en de rest van de basterdsuiker tot kruimeldeeg.','Giet de vulling op de bodem.','Verdeel de appel erover. Verkruimel het kruimeldeeg erop.','Bak ongeveer 30 minuten.','Laat afkoelen op een rooster. Zet dan minstens 4 uur in de koelkast.','Voor het serveren: druppel de karamel erover. Te dik? Verwarm hem kort in de magnetron.'],

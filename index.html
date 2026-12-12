@@ -248,11 +248,11 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '4.9';
+const VERSIE = '5.0';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
-const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje','Taart en cake'];                 // soort (subrubriek)
+const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje','Taart en cake','Voorgerecht en hapje'];                 // soort (subrubriek)
 const SOEPEN = ['erwtensoep','kerriesoep'];   // naar hoofdgroep Soep
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
 const LS_KEY = 'receptenpilot_v2';
@@ -295,6 +295,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'carpaccio-rolletjes', titel:'Carpaccio rolletjes', categorie:'Overige', sub:'Voorgerecht en hapje', tijd:20, personen:2, foto:'', link:'https://www.leukerecepten.nl/recepten/carpaccio-rolletjes-recept/',
+   ingredienten:['100 g carpaccio','100 g groene aspergetips','1 tl olie (om te grillen)','2 el truffelmayonaise','1 handje rucola','1 el pijnboompitten (geroosterd)','1 el geraspte Parmezaanse kaas'],
+   stappen:['Bestrijk de aspergetips met de olie.','Gril ze in een hete grillpan tot je mooie streepjes ziet. Laat ze afkoelen.','Leg 2 plakjes carpaccio een beetje over elkaar op een plank. Of 1 groot plakje.','Smeer een streepje truffelmayonaise in het midden.','Leg er ongeveer 3 aspergetips en een plukje rucola op.','Rol de carpaccio strak op.','Herhaal dit tot alles op is.','Leg de rolletjes op een bord.','Strooi de pijnboompitten en de Parmezaanse kaas erover.'],
+   notitie:'Bron: leukerecepten.nl. Als voorgerecht 2 à 3 rolletjes per persoon. Je kunt ze een paar uur van tevoren maken en afgedekt in de koelkast zetten. Doe de pijnboompitten en kaas er pas vlak voor het serveren op. Haal ze 20 minuten van tevoren uit de koelkast.'},
   {id:'andijviestamppot', titel:'Andijviestamppot met spekjes', categorie:'AVG', sub:'Stamppot', tijd:35, personen:2, foto:'', link:'https://www.leukerecepten.nl/recepten/andijviestamppot-met-spekjes/',
    ingredienten:['600 g kruimige aardappelen','400 g andijvie (fijngesneden)','250 g spekjes','1 ui','100 ml melk','1 klontje boter','1 snufje peper en zout'],
    stappen:['Schil de aardappelen. Kook ze in 15 à 20 minuten gaar.','Snipper de ui.','Bak de spekjes en de ui in een droge pan tot ze knapperig zijn.','Verwarm de melk.','Giet de aardappelen af. Stamp ze fijn.','Roer de warme melk, boter, peper en zout erdoor.','Doe de rauwe andijvie er beetje bij beetje bij. Roer goed.','Laat het een paar minuten warm worden, tot de andijvie een beetje slinkt.','Schep de spekjes en ui erdoor of leg ze erop.'],
@@ -550,7 +554,7 @@ function weekStand(){
 }
 function kiesSuggestie(behalve){
   const nu = dagNr(vandaag());
-  const vrij = r => r.sub !== 'Toetje' && r.sub !== 'Taart en cake' && r.categorie !== 'Soep' && r.id !== behalve && !(r.laatstGegeten && nu - dagNr(r.laatstGegeten) < 14);
+  const vrij = r => !['Toetje','Taart en cake','Voorgerecht en hapje'].includes(r.sub) && r.categorie !== 'Soep' && r.id !== behalve && !(r.laatstGegeten && nu - dagNr(r.laatstGegeten) < 14);
   const stand = weekStand();
   // groepen die nog tekort komen, de grootste achterstand eerst
   const tekort = Object.keys(WEEKMENU).map(c => ({c, n: WEEKMENU[c] - stand[c]})).filter(x => x.n > 0)
@@ -1137,7 +1141,7 @@ $('#importBestand').onchange = async e => {
   e.target.value = '';
 };
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('aan'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('aan'), 2000); }
-window.help = () => alert('Recepten-Pilot\n\n• Zoek op naam of ingrediënt.\n• Kies een hoofdgroep (Rijst, Pasta, AVG, Soep, Overige) en een soort (Vlees, Kip, Vis, Stamppot, Toetje, Taart en cake).\n• AVG = aardappelen, vlees/vis en groente.\n• Tik op een recept om het te openen.\n• Tik op een ingrediënt of stap om af te vinken.\n• Met + en − reken je om naar meer of minder personen.\n• Met de roze + maak je een nieuw recept.');
+window.help = () => alert('Recepten-Pilot\n\n• Zoek op naam of ingrediënt.\n• Kies een hoofdgroep (Rijst, Pasta, AVG, Soep, Overige) en een soort (Vlees, Kip, Vis, Stamppot, Toetje, Taart en cake, Voorgerecht en hapje).\n• AVG = aardappelen, vlees/vis en groente.\n• Tik op een recept om het te openen.\n• Tik op een ingrediënt of stap om af te vinken.\n• Met + en − reken je om naar meer of minder personen.\n• Met de roze + maak je een nieuw recept.');
 
 /* ---------- Start ---------- */
 (() => {   // recept gedeeld via Android "Delen"

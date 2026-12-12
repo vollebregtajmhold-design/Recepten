@@ -248,7 +248,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '5.0';
+const VERSIE = '5.2';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -295,6 +295,14 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'appelkruimel-cheesecake', titel:'Appelkruimel cheesecake met karamel', categorie:'Overige', sub:'Taart en cake', tijd:60, personen:8, foto:'', link:'https://brendakookt.nl/recepten/appelkruimel-cheesecake-met-karamel/',
+   ingredienten:['80 g speculaas (fijngemaakt, voor de bodem)','40 g roomboter (voor de bodem)','300 g roomkaas','70 g poedersuiker','1/2 citroen (het sap)','2 middelgrote eieren','1/2 tl vanille-extract','1,5 goudreinet (of 2 Granny Smith)','70 g lichtbruine basterdsuiker','1 tl kaneel','30 g speculaas (grof gebroken, voor de kruimels)','45 g bloem','60 g roomboter (voor de kruimels)','2 el dulce de leche of karamelsaus (mag je weglaten)'],
+   stappen:['Verwarm de oven voor op 150 °C.','Leg bakpapier op de bodem van een springvorm (18 cm). Vet de rand in.','Bodem: smelt 40 g boter. Roer de fijne speculaas erdoor.','Druk dit stevig op de bodem van de vorm. Bak 5 minuten. Laat afkoelen.','Vulling: klop de roomkaas met poedersuiker, citroensap en vanille.','Doe de eieren er één voor één bij. Klop na elk ei kort.','Appel: snijd de appels in blokjes. Doe er een scheutje citroensap over.','Meng de appel met 1,5 el basterdsuiker en de kaneel.','Kruimels: wrijf bloem, grove speculaas, 60 g boter en de rest van de basterdsuiker tot kruimeldeeg.','Giet de vulling op de bodem.','Verdeel de appel erover. Verkruimel het kruimeldeeg erop.','Bak ongeveer 30 minuten.','Laat afkoelen op een rooster. Zet dan minstens 4 uur in de koelkast.','Voor het serveren: druppel de karamel erover. Te dik? Verwarm hem kort in de magnetron.'],
+   notitie:'Bron: brendakookt.nl. Doe er niet meer appel in, anders zakt de bovenkant in de taart. In de sinterklaastijd kun je kruidnoten gebruiken in plaats van speculaas. Ongeveer 8 stukken.'},
+  {id:'creme-brulee', titel:'Crème brûlée', categorie:'Overige', sub:'Toetje', tijd:50, personen:6, foto:'', link:'https://www.leukerecepten.nl/recepten/creme-brulee-recept/',
+   ingredienten:['500 ml slagroom','5 eidooiers','75 g suiker','1 vanillestokje','1 citroen (onbespoten, voor een paar reepjes schil)','6 el fijne suiker (voor het laagje bovenop)'],
+   stappen:['Verwarm de oven voor op 155 °C.','Verwarm de slagroom op laag vuur tot hij bijna kookt.','Snijd het vanillestokje open en schraap het merg eruit. Snijd een paar reepjes citroenschil.','Doe merg, stokje en schil in de room. Laat 10 minuten trekken op laag vuur. Niet laten koken.','Klop de eidooiers met 75 g suiker tot het lichtgeel is.','Haal schil en stokje uit de room. Laat de room een paar minuten afkoelen.','Giet de warme room langzaam bij de eidooiers. Blijf kloppen.','Zet 6 schaaltjes in een grote ovenschaal. Verdeel de room erover.','Giet heet water in de grote schaal, tot halverwege de schaaltjes.','Bak 25 à 30 minuten. Klaar als de rand stevig is en het midden nog een beetje trilt.','Laat helemaal afkoelen. Zet dan minstens 2 uur in de koelkast.','Vlak voor het serveren: strooi de fijne suiker erop.','Brand de suiker met een brander tot een knapperig laagje. Niet te donker, dan wordt het bitter.'],
+   notitie:'Bron: leukerecepten.nl. Geen brander? Zet ze kort onder een hete grill en blijf erbij. Je kunt ze een dag van tevoren maken (zonder suikerlaagje). Vanille-extract (1 tl) kan ook in plaats van het stokje.'},
   {id:'carpaccio-rolletjes', titel:'Carpaccio rolletjes', categorie:'Overige', sub:'Voorgerecht en hapje', tijd:20, personen:2, foto:'', link:'https://www.leukerecepten.nl/recepten/carpaccio-rolletjes-recept/',
    ingredienten:['100 g carpaccio','100 g groene aspergetips','1 tl olie (om te grillen)','2 el truffelmayonaise','1 handje rucola','1 el pijnboompitten (geroosterd)','1 el geraspte Parmezaanse kaas'],
    stappen:['Bestrijk de aspergetips met de olie.','Gril ze in een hete grillpan tot je mooie streepjes ziet. Laat ze afkoelen.','Leg 2 plakjes carpaccio een beetje over elkaar op een plank. Of 1 groot plakje.','Smeer een streepje truffelmayonaise in het midden.','Leg er ongeveer 3 aspergetips en een plukje rucola op.','Rol de carpaccio strak op.','Herhaal dit tot alles op is.','Leg de rolletjes op een bord.','Strooi de pijnboompitten en de Parmezaanse kaas erover.'],
@@ -721,19 +729,20 @@ async function uitloggen(){
   await opslag.au.signOut(opslag.auth); toast('Uitgelogd'); location.hash = '';
 }
 /* ---------- Zoeken: beste treffer bovenaan ---------- */
+const norm = x => String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();   // accenten tellen niet mee
 function score(r, q){
-  const t = r.titel.toLowerCase();
+  const t = norm(r.titel);
   if (t.startsWith(q)) return 100;
   if (t.split(/[\s-]+/).some(w => w.startsWith(q))) return 80;
   if (t.includes(q)) return 60;
-  if ([r.categorie, r.sub].join(' ').toLowerCase().includes(q)) return 40;
-  if ((r.ingredienten||[]).join(' ').toLowerCase().includes(q)) return 20;
-  if ((r.notitie||'').toLowerCase().includes(q)) return 10;
+  if (norm([r.categorie, r.sub].join(' ')).includes(q)) return 40;
+  if (norm((r.ingredienten||[]).join(' ')).includes(q)) return 20;
+  if (norm(r.notitie).includes(q)) return 10;
   return 0;
 }
 function markeer(tekst, q){
   if (!q) return esc(tekst);
-  const i = tekst.toLowerCase().indexOf(q);
+  const i = norm(tekst.normalize('NFC')).indexOf(q);
   if (i < 0) return esc(tekst);
   return esc(tekst.slice(0,i)) + '<mark>' + esc(tekst.slice(i, i+q.length)) + '</mark>' + esc(tekst.slice(i+q.length));
 }
@@ -776,7 +785,7 @@ function toonLijst(){
     + `<div class="chips-break"></div>`
     + ['Alles', ...SUBS].map(sb => `<button class="chip soort ${sb===filterSub?'aan':''}" data-sub="${esc(sb)}">${sb==='Alles'?'Alle soorten':esc(sb)} <small>${tel(filterCat,sb)}</small></button>`).join('')
     + `<button class="chip soort snel ${alleenSnel?'aan':''}" data-snel="1">Snel (≤ 30 min)</button>`;
-  const q = zoekTekst.toLowerCase().trim();
+  const q = norm(zoekTekst).trim();
   const lijst = recepten.filter(r =>
     (filterCat === 'Alles' || r.categorie === filterCat) &&
     (filterSub === 'Alles' || r.sub === filterSub) &&

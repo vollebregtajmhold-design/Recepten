@@ -248,7 +248,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '5.3';
+const VERSIE = '5.4';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -295,6 +295,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'kroketbroodjes-airfryer', titel:'Kroketbroodjes van bladerdeeg (airfryer)', categorie:'Overige', sub:'Voorgerecht en hapje', tijd:20, personen:4, foto:'', link:'https://www.airfryertotaal.nl/recepten/ontbijt-en-lunch/kroketbroodjes-van-bladerdeeg-uit-de-airfryer/355395/',
+   ingredienten:['8 plakjes bladerdeeg (ontdooid)','4 kroketten','1 beetje mosterd','1 eidooier (losgeklopt)'],
+   stappen:['Leg 4 plakjes bladerdeeg op het aanrecht.','Smeer in het midden van elk plakje een beetje mosterd.','Leg op elk plakje een kroket. Houd de randen vrij.','Snijd met een scherp mes een paar sneetjes in de andere 4 plakjes.','Leg die plakjes over de kroketten.','Druk de randen goed vast met een vork.','Bestrijk de bovenkant met de losgeklopte eidooier.','Leg een bakpapiertje in het mandje van de airfryer.','Bak de broodjes 10 minuten op 180 °C, tot ze goudbruin en gerezen zijn.','Laat ze even afkoelen: de ragout binnenin is heel heet.'],
+   notitie:'Bron: airfryertotaal.nl. Passen ze niet naast elkaar? Bak ze in twee keer. Binnenkant nog niet warm? Bak ze een paar minuten langer. Tip van mij: gebruik ontdooide kroketten (een paar uur in de koelkast), dan worden ze binnenin sneller warm. Ook lekker met een kaaskroket of frikandel.'},
   {id:'wraps-zalm', titel:'Wraps met zalm', categorie:'Overige', sub:'Vis', tijd:25, personen:2, foto:'', link:'https://www.leukerecepten.nl/recepten/wraps-met-zalm/',
    ingredienten:['4 middelgrote wraps (of 2 grote)','200 g gerookte zalm','100 g sla','125 g kruidenroomkaas','1 bosje verse bieslook','2 el pijnboompitten (geroosterd)'],
    stappen:['Rooster de pijnboompitten kort in een droge pan.','Knip de bieslook fijn.','Besmeer de wraps met de kruidenroomkaas. Houd een klein beetje over.','Leg er sla en zalm op.','Strooi de pijnboompitten en de bieslook erover.','Rol de wraps strak op. Plak de rand dicht met een beetje roomkaas.','Wikkel ze in aluminiumfolie. Leg ze minstens 1 uur in de koelkast (een nacht mag ook).','Eet ze heel, of snijd ze in plakjes van 2 cm als hapje. Steek er eventueel een prikker in.'],

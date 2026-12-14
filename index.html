@@ -248,7 +248,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '5.4';
+const VERSIE = '5.5';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -295,6 +295,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'bbq-chicken-pasta', titel:'BBQ chicken pasta met spinazie', categorie:'Pasta', sub:'Kip', tijd:25, personen:4, foto:'', link:'https://brendakookt.nl/2020/06/18/bbq-chicken-pasta/',
+   ingredienten:['350 g penne','600 g verse spinazie','150 g spekblokjes','350 g kippendijfilet (in blokjes)','75 ml barbecuesaus (bijv. smokey BBQ)','200 ml kookroom (of slagroom)','80 g geraspte oude kaas of Parmezaanse kaas (+ extra om te strooien)','2 el olie of vloeibare boter (om te bakken)','1 snufje peper en zout'],
+   stappen:['Kook de penne beetgaar volgens de verpakking.','Bak de spinazie in een wok of hapjespan met een beetje olie, tot hij geslonken is.','Bak de spekjes krokant in een koekenpan. Zet ze apart.','Veeg de koekenpan schoon. Doe er een beetje olie in.','Bestrooi de kip met peper en zout. Bak de kip rondom bruin en gaar.','Doe de barbecuesaus bij de kip. Verwarm nog een paar minuten.','Doe de kookroom bij de spinazie. Verwarm even.','Roer de kaas erdoor tot hij gesmolten is. Roer regelmatig.','Schep de pasta door de spinaziesaus.','Verdeel over de borden. Leg de spekjes en de BBQ-kip erop. Strooi er extra kaas over.'],
+   notitie:'Bron: brendakookt.nl (daar met Blue Band voor Koken; gewone kookroom of slagroom werkt ook).'},
   {id:'kroketbroodjes-airfryer', titel:'Kroketbroodjes van bladerdeeg (airfryer)', categorie:'Overige', sub:'Voorgerecht en hapje', tijd:20, personen:4, foto:'', link:'https://www.airfryertotaal.nl/recepten/ontbijt-en-lunch/kroketbroodjes-van-bladerdeeg-uit-de-airfryer/355395/',
    ingredienten:['8 plakjes bladerdeeg (ontdooid)','4 kroketten','1 beetje mosterd','1 eidooier (losgeklopt)'],
    stappen:['Leg 4 plakjes bladerdeeg op het aanrecht.','Smeer in het midden van elk plakje een beetje mosterd.','Leg op elk plakje een kroket. Houd de randen vrij.','Snijd met een scherp mes een paar sneetjes in de andere 4 plakjes.','Leg die plakjes over de kroketten.','Druk de randen goed vast met een vork.','Bestrijk de bovenkant met de losgeklopte eidooier.','Leg een bakpapiertje in het mandje van de airfryer.','Bak de broodjes 10 minuten op 180 °C, tot ze goudbruin en gerezen zijn.','Laat ze even afkoelen: de ragout binnenin is heel heet.'],

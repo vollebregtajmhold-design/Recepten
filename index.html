@@ -248,7 +248,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '5.5';
+const VERSIE = '5.6';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -295,6 +295,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'draadjesvlees', titel:'Draadjesvlees', categorie:'AVG', sub:'Vlees', tijd:260, personen:4, foto:'', link:'https://brendakookt.nl/recepten/draadjesvlees/',
+   ingredienten:['500 g runderriblappen','2 el Dijon-mosterd','1 ui','300 ml rode wijn','1 laurierblad','3 kruidnagels','1 el appelstroop','300 ml water','3 plakjes ontbijtkoek','100 g champignons','1 klontje boter (om te braden)','1 snufje peper en zout'],
+   stappen:['Verwarm de boter in een braadpan.','Dep het vlees droog met keukenpapier. Bestrooi met peper en zout.','Besmeer het vlees met de mosterd.','Braad het vlees aan alle kanten bruin. Haal het uit de pan.','Giet de wijn in de pan en breng aan de kook. Leg het vlees terug.','Snijd de ui in ringen. Doe de ui, het laurierblad, de kruidnagels en de appelstroop erbij.','Laat het een half uur zachtjes sudderen.','Doe er water bij tot het vlees net onder staat.','Laat het vlees 3,5 uur zachtjes stoven met de deksel op de pan. Op inductie: stand 2 à 3.','Haal het laurierblad en de kruidnagels eruit.','Snijd de champignons in plakjes. Verkruimel de ontbijtkoek. Doe beide in de pan.','Laat nog een half uur stoven. De ontbijtkoek maakt de jus dik.','Het vlees is klaar als het makkelijk uit elkaar valt.'],
+   notitie:'Bron: brendakookt.nl. Slowcooker: braad het vlees aan, blus de pan af met de wijn en doe alles in de slowcooker. 4 uur op high of 8 uur op low. Doe de champignons en ontbijtkoek het laatste uur erbij. Kookt de jus te veel in? Doe er een beetje water of runderbouillon bij.'},
   {id:'bbq-chicken-pasta', titel:'BBQ chicken pasta met spinazie', categorie:'Pasta', sub:'Kip', tijd:25, personen:4, foto:'', link:'https://brendakookt.nl/2020/06/18/bbq-chicken-pasta/',
    ingredienten:['350 g penne','600 g verse spinazie','150 g spekblokjes','350 g kippendijfilet (in blokjes)','75 ml barbecuesaus (bijv. smokey BBQ)','200 ml kookroom (of slagroom)','80 g geraspte oude kaas of Parmezaanse kaas (+ extra om te strooien)','2 el olie of vloeibare boter (om te bakken)','1 snufje peper en zout'],
    stappen:['Kook de penne beetgaar volgens de verpakking.','Bak de spinazie in een wok of hapjespan met een beetje olie, tot hij geslonken is.','Bak de spekjes krokant in een koekenpan. Zet ze apart.','Veeg de koekenpan schoon. Doe er een beetje olie in.','Bestrooi de kip met peper en zout. Bak de kip rondom bruin en gaar.','Doe de barbecuesaus bij de kip. Verwarm nog een paar minuten.','Doe de kookroom bij de spinazie. Verwarm even.','Roer de kaas erdoor tot hij gesmolten is. Roer regelmatig.','Schep de pasta door de spinaziesaus.','Verdeel over de borden. Leg de spekjes en de BBQ-kip erop. Strooi er extra kaas over.'],

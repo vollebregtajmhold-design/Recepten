@@ -93,6 +93,8 @@ a.knop{text-decoration:none;display:inline-block}
 
 /* Beginscherm (tegels) */
 .home{max-width:560px;margin:0 auto;padding:14px 14px 2px}
+.extern-rij{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.extern-rij .tegel{font-size:.95rem;padding:8px 4px;min-height:54px}
 .tegel.extern{background:#f1eaf5;border:2px dashed #9b78ad;color:var(--paars)}
 .tegels{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 0 14px}
 .tegel{display:flex;align-items:center;justify-content:center;gap:6px;min-height:58px;padding:10px;border-radius:14px;
@@ -248,7 +250,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '5.7';
+const VERSIE = '5.9';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -259,6 +261,7 @@ const LS_KEY = 'receptenpilot_v2';
 const OUDE_KEY = 'receptenpilot_v1';
 const WEG_KEY = 'receptenpilot_verwijderd';
 const GEZIEN_KEY = 'receptenpilot_gezien';
+const OPGERUIMD = ['appeltaart-mascarpone'];   // voorbeeldrecepten die weg moeten
 const OUDE_VOORBEELDEN = ['curryworst','hutspot','zuurkool','lasagne','spinaziestamppot','kerriesoep','boerenkool','spaghetti-bolognese','zalm-oven','kip-kerrie','erwtensoep'];
 // oude indeling → nieuwe indeling
 const OMZET = {Vlees:['AVG','Vlees'],Kip:['Overige','Kip'],Vis:['Overige','Vis'],Vegetarisch:['Overige','Vlees'],Pasta:['Pasta','Vlees'],Stamppot:['AVG','Stamppot'],Ovenschotel:['Overige','Vlees'],Soep:['Overige','Vlees'],Wereldkeuken:['Rijst','Vlees'],Bijgerecht:['Overige','Vlees']};
@@ -347,10 +350,6 @@ const VOORBEELD = [
    ingredienten:['200 g Bastogne koeken','80 g roomboter (ongezouten)','400 g MonChou','125 g witte basterdsuiker','1 snufje zout','2 tl vanille-extract','1/2 citroen (de geraspte schil)','250 ml slagroom','8 g klop-fix','430 g kersen-vlaaifruit (blik)'],
    stappen:['Leg bakpapier op de bodem van een springvorm (20 cm).','Smelt de boter.','Maal de koeken fijn in de keukenmachine. Of doe ze in een zakje en sla erop met een deegroller.','Roer de boter door de koekkruimels.','Verdeel het over de bodem van de vorm. Druk het stevig aan. Zet in de koelkast.','Klop de MonChou los met de basterdsuiker, het zout en de vanille.','Rasp de schil van de halve citroen.','Klop de slagroom stijf met de klop-fix.','Spatel de citroenrasp en de slagroom in delen door de MonChou.','Verdeel dit over de koekbodem. Strijk glad.','Verdeel het kersen-vlaaifruit erover.','Zet de taart minstens 2 uur in de koelkast.','Ga met een mesje langs de rand. Haal dan de springvorm eraf.'],
    notitie:'Bron: Allerhande. Hoeft niet in de oven. Je kunt hem maximaal 2 dagen in de koelkast bewaren. Lekker met plakjes banaan onder de kersen.'},
-  {id:'appeltaart-mascarpone', titel:'Appeltaart met mascarpone', categorie:'Overige', sub:'Taart en cake', tijd:120, personen:12, foto:'', link:'https://www.leukerecepten.nl/recepten/appeltaart/',
-   ingredienten:['250 g zelfrijzend bakmeel','150 g koude roomboter (+ een beetje om in te vetten)','1 ei (voor het deeg)','1 citroen (de geraspte schil)','1 snufje zout','80 g suiker (voor het deeg)','325 g mascarpone','2 eieren (voor de vulling)','100 g bloem','100 g suiker (voor de vulling)','4 appels','1 vanillestokje','50 g suiker (voor de topping)','1 tl kaneel','2 el abrikozenjam','2 el water','30 g walnoten'],
-   stappen:['Deeg: doe bakmeel, boter in stukjes, 1 ei, citroenrasp, zout en 80 g suiker in een kom.','Mix kort tot een deeg. Niet te lang mixen.','Wikkel het deeg in plasticfolie. Leg het een half uur in de koelkast.','Verwarm de oven voor op 170 °C.','Vulling: schraap het merg uit het vanillestokje.','Roer het merg en 100 g suiker door de mascarpone.','Doe de 2 eieren er één voor één bij. Roer dan de bloem erdoor tot het glad is.','Vet de taartvorm in. Rol het deeg uit en bekleed de vorm.','Prik met een vork gaatjes in de bodem.','Giet de vulling erin, tot net onder de rand.','Schil de appels, haal het klokhuis eruit en snijd ze in schijfjes.','Leg de appel op de vulling.','Meng 50 g suiker met de kaneel. Strooi dit over de appels.','Bak de taart ongeveer 50 minuten. Laat hem afkoelen.','Verwarm de jam met het water. Bestrijk de taart ermee.','Hak de walnoten grof en strooi ze erover.'],
-   notitie:'Bron: leukerecepten.nl. Ongeveer 12 stukken. Geen taartvorm? Een grote ronde quichevorm kan ook. Over deeg? Maak er mini-taartjes van.'},
   {id:'spinazieschotel', titel:'Spinazieschotel met kaas en puree', categorie:'AVG', sub:'', tijd:50, personen:4, foto:'', link:'https://www.ah.be/allerhande/recept/R-R529496/ovenschotel-van-spinazie-met-kaas',
    ingredienten:['1 kg diepvries spinazie','800 g aardappelpuree','3 eieren','125 ml crème fraîche','175 g geraspte oude kaas','1 ui','1 teentje knoflook','1,5 el olie','1/4 tl nootmuskaat','1 snufje peper en zout'],
    stappen:['Verwarm de oven voor op 200 °C.','Vet een ovenschaal (20 x 30 cm) in met een beetje olie.','Snipper de ui. Snijd de knoflook fijn.','Bak ui en knoflook 3 minuten in de rest van de olie.','Doe de spinazie erbij. Laat hem in ongeveer 10 minuten ontdooien. Roer af en toe.','Klop de eieren los met de crème fraîche.','Roer de helft van de kaas, de nootmuskaat, peper en zout erdoor.','Schep dit door de spinazie.','Roer de puree los met een vork.','Doe de helft van de puree in de schaal. Strijk glad.','Verdeel de spinazie erover. Doe de rest van de puree erop.','Strooi de rest van de kaas erover.','Bak de schotel ongeveer 30 minuten tot hij goudbruin is.'],
@@ -471,6 +470,8 @@ const opslag = {
             const nieuw = VOORBEELD.filter(v => !recepten.some(r => r.id === v.id) && (leeg || !gezien.includes(v.id)));
             for (const v of nieuw) await fs.setDoc(fs.doc(this.db,'recepten',v.id), v).catch(()=>{});
             try{ localStorage.setItem(GEZIEN_KEY, JSON.stringify(VOORBEELD.map(v => v.id))); }catch{}
+            for (const id of OPGERUIMD.filter(id => recepten.some(r => r.id === id)))
+              await fs.deleteDoc(fs.doc(this.db,'recepten',id)).catch(()=>{});
             for (const r of recepten.filter(r => SOEPEN.includes(r.id) && r.categorie === 'Overige'))
               await fs.setDoc(fs.doc(this.db,'recepten',r.id), {...r, categorie:'Soep'}).catch(()=>{});
           }
@@ -508,6 +509,7 @@ const opslag = {
     }
     // nieuwe voorbeeldrecepten toevoegen (niet de recepten die je zelf hebt verwijderd)
     let weg = []; try{ weg = JSON.parse(localStorage.getItem(WEG_KEY)) || []; }catch{}
+    recepten = recepten.filter(r => !OPGERUIMD.includes(r.id));
     recepten = recepten.map(r => SOEPEN.includes(r.id) && r.categorie === 'Overige' ? {...r, categorie:'Soep'} : r);
     const erbij = VOORBEELD.filter(v => !recepten.some(r => r.id === v.id) && !weg.includes(v.id));
     if (erbij.length){ recepten.push(...structuredClone(erbij)); this.bewaarLokaal(); }
@@ -641,8 +643,11 @@ function toonHome(){
       <button class="tegel ${catOpen ? 'aan' : ''}" id="tCat">Categorieën <span class="pijl-klein">${catOpen ? '▲' : '▼'}</span></button>
       <a class="tegel" href="#nieuw">Nieuw recept</a>
       <a class="tegel" href="#instellingen">Instellingen</a>
-      <a class="tegel extern" href="https://brendakookt.nl/recepten/" target="_blank" rel="noopener">Brenda Kookt</a>
-      <a class="tegel extern" href="https://www.leukerecepten.nl/" target="_blank" rel="noopener">Leuke Recepten</a>
+      <div class="extern-rij">
+        <a class="tegel extern" href="https://brendakookt.nl/recepten/" target="_blank" rel="noopener">Brenda Kookt</a>
+        <a class="tegel extern" href="https://www.leukerecepten.nl/" target="_blank" rel="noopener">Leuke Recepten</a>
+        <a class="tegel extern" href="https://rutgerbakt.nl/" target="_blank" rel="noopener">Rutger Bakt</a>
+      </div>
     </div>
     <div class="uitvouw ${catOpen ? 'open' : ''}" id="catLijst">
       <div class="cat-kop">Hoofdgroep</div>
@@ -830,6 +835,7 @@ function toonLijst(){
       <div class="web-kop">Niet gevonden wat je zocht? Zoek "${esc(zoekTekst.trim())}" op:</div>
       <a class="knop paars" href="https://www.leukerecepten.nl/?s=${encodeURIComponent(zoekTekst.trim())}" target="_blank" rel="noopener">Leuke Recepten</a>
       <a class="knop paars" href="https://www.google.com/search?q=${encodeURIComponent('site:brendakookt.nl/recepten ' + zoekTekst.trim())}" target="_blank" rel="noopener">Brenda Kookt</a>
+      <a class="knop paars" href="https://www.google.com/search?q=${encodeURIComponent('site:rutgerbakt.nl ' + zoekTekst.trim())}" target="_blank" rel="noopener">Rutger Bakt</a>
     </div>` : ''}
   </section>`;
   // Terug: vanuit een categorie terug naar Start met de groepen open

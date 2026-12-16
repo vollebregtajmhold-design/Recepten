@@ -250,12 +250,17 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '6.2';
+const VERSIE = '6.3';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
-const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
+const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
+const WARM = ['Rijst','Pasta','AVG'];                            // groep Warme maaltijden
+const SOORT_VLEES = ['Vlees','Kip','Vis','Stamppot'];            // groep Soort
+const SOORT_OVERIG = ['Voorgerecht en hapje','Toetje','Taart en cake'];   // groep Overige
+const SOORT_NAAM = {'Voorgerecht en hapje':'Voorgerechten / hapjes', 'Toetje':'Toetjes'};
+const soortNaam = sb => SOORT_NAAM[sb] || sb;
 const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje','Taart en cake','Voorgerecht en hapje'];                 // soort (subrubriek)
-const SOEPEN = ['erwtensoep','kerriesoep'];   // naar hoofdgroep Soep
+const SOEPEN = ['erwtensoep','kerriesoep'];   // soepen horen bij Voorgerechten / hapjes
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
 const LS_KEY = 'receptenpilot_v2';
 const OUDE_KEY = 'receptenpilot_v1';
@@ -406,7 +411,7 @@ const VOORBEELD = [
    ingredienten:['600 g varkensfricandeau of varkensfilet (1 stuk)','1 grote appel','75 g gedroogde cranberry\'s','50 g walnoten (grof gehakt)','3 el paneermeel','1 tl tijm','1 klontje boter','1 snufje peper en zout'],
    stappen:['Haal het vlees 30 minuten van tevoren uit de koelkast.','Verwarm de oven voor op 170 °C.','Snijd de appel in kleine blokjes. Meng met cranberry\'s, walnoten en paneermeel.','Snijd het vlees in de lengte open. Niet helemaal doorsnijden! Klap het open als een boek.','Maak het vlees wat platter, bijvoorbeeld met een deegroller.','Strooi peper, zout en tijm op het vlees.','Verdeel de vulling over het vlees. Laat aan één kant een paar cm vrij.','Rol het vlees strak op. Bind het om de 2 cm vast met rolladetouw.','Bak de rollade 5 minuten rondom bruin in de boter.','Leg de rollade in een ovenschaal. Giet het bakvet erover.','Bak de rollade ongeveer 40 minuten in de oven. Schep af en toe bakvet over het vlees.','Meet na 35 minuten met een vleesthermometer. Het midden moet 70 °C zijn.','Laat de rollade 10 minuten rusten onder aluminiumfolie.','Haal het touw eraf. Snijd de rollade in plakken.'],
    notitie:'Bron: leukerecepten.nl. Je kunt de rollade een dag van tevoren vullen en oprollen. Lekker met aardappeltjes en wortels uit de oven.'},
-  {id:'kerriesoep', titel:'Kerriesoep met kip', categorie:'Soep', sub:'Kip', tijd:35, personen:4, foto:'',
+  {id:'kerriesoep', titel:'Kerriesoep met kip', categorie:'Overige', sub:'Voorgerecht en hapje', tijd:35, personen:4, foto:'',
    ingredienten:['400 g kipfilet','1 ui','1 prei','2 el kerriepoeder','40 g boter','40 g bloem','1,25 l kippenbouillon (3 blokjes)','200 ml kokosmelk of kookroom','100 g rijst','1 snufje peper en zout','1 handje verse peterselie'],
    stappen:['Kook de rijst volgens de verpakking.','Snijd de kip in kleine blokjes.','Snipper de ui. Snijd de prei in dunne ringen.','Smelt de boter in een soeppan. Bak de ui en prei 3 minuten.','Doe de kerriepoeder erbij. Bak 1 minuut mee.','Roer de bloem erdoor. Bak 1 minuut.','Giet de bouillon er beetje bij beetje bij. Roer steeds goed.','Doe de kip in de soep. Laat 10 minuten zachtjes koken.','Roer de kokosmelk of room erdoor.','Doe de rijst in de soep. Breng op smaak met peper en zout.','Strooi er peterselie over.'],
    notitie:'Wil je hem pittiger? Doe er een snufje sambal of chilipoeder bij.'},
@@ -446,7 +451,7 @@ const VOORBEELD = [
    ingredienten:['500 g kipfilet','300 g rijst','1 ui','1 rode paprika','2 el kerriepoeder','400 ml kokosmelk','1 el olie'],
    stappen:['Kook de rijst volgens de verpakking.','Snijd de kip in blokjes. Snijd ui en paprika.','Bak de kip goudbruin in olie.','Voeg ui, paprika en kerrie toe. Bak 3 minuten.','Giet de kokosmelk erbij. Laat 10 minuten zachtjes koken.'],
    notitie:''},
-  {id:'erwtensoep', titel:'Erwtensoep', categorie:'Soep', sub:'Vlees', tijd:150, personen:6, foto:'',
+  {id:'erwtensoep', titel:'Erwtensoep', categorie:'Overige', sub:'Voorgerecht en hapje', tijd:150, personen:6, foto:'',
    ingredienten:['500 g spliterwten','2 l water','1 rookworst','300 g speklappen','1 knolselderij','2 winterwortels','2 preien','2 uien','2 bouillonblokjes'],
    stappen:['Spoel de spliterwten af.','Kook de erwten met de speklappen in het water. Laat 1 uur zachtjes koken.','Snijd de groenten in kleine stukjes.','Haal het spek eruit. Doe de groenten en bouillonblokjes in de pan.','Laat nog 1 uur zachtjes koken. Roer af en toe.','Verwarm de rookworst 10 minuten mee. Snijd worst en spek in plakjes.'],
    notitie:'De dag erna is de soep nog lekkerder.'},
@@ -480,8 +485,8 @@ const opslag = {
             try{ localStorage.setItem(GEZIEN_KEY, JSON.stringify(VOORBEELD.map(v => v.id))); }catch{}
             for (const id of OPGERUIMD.filter(id => recepten.some(r => r.id === id)))
               await fs.deleteDoc(fs.doc(this.db,'recepten',id)).catch(()=>{});
-            for (const r of recepten.filter(r => SOEPEN.includes(r.id) && r.categorie === 'Overige'))
-              await fs.setDoc(fs.doc(this.db,'recepten',r.id), {...r, categorie:'Soep'}).catch(()=>{});
+            for (const r of recepten.filter(r => (r.categorie === 'Soep' || (SOEPEN.includes(r.id) && r.sub !== 'Voorgerecht en hapje'))))
+              await fs.setDoc(fs.doc(this.db,'recepten',r.id), {...r, categorie:'Overige', sub:'Voorgerecht en hapje'}).catch(()=>{});
           }
           sorteer(); render(true);
         }, e => { console.error(e); if (this.ingelogd) toast('Kan recepten niet laden'); });
@@ -518,7 +523,7 @@ const opslag = {
     // nieuwe voorbeeldrecepten toevoegen (niet de recepten die je zelf hebt verwijderd)
     let weg = []; try{ weg = JSON.parse(localStorage.getItem(WEG_KEY)) || []; }catch{}
     recepten = recepten.filter(r => !OPGERUIMD.includes(r.id));
-    recepten = recepten.map(r => SOEPEN.includes(r.id) && r.categorie === 'Overige' ? {...r, categorie:'Soep'} : r);
+    recepten = recepten.map(r => (r.categorie === 'Soep' || (SOEPEN.includes(r.id) && r.sub !== 'Voorgerecht en hapje')) ? {...r, categorie:'Overige', sub:'Voorgerecht en hapje'} : r);
     const erbij = VOORBEELD.filter(v => !recepten.some(r => r.id === v.id) && !weg.includes(v.id));
     if (erbij.length){ recepten.push(...structuredClone(erbij)); this.bewaarLokaal(); }
     sorteer();
@@ -629,7 +634,7 @@ function suggestieHtml(){
   const balk = Object.keys(WEEKMENU).map(c => `<span class="${stand[c] >= WEEKMENU[c] ? 'vol' : ''}">${c} ${Math.min(stand[c], WEEKMENU[c])}/${WEEKMENU[c]}</span>`).join('');
   return `<div class="sugg">
     <div class="sugg-kop">${sg && sg.gegeten ? 'Vandaag gegeten' : 'Suggestie voor vandaag'}</div>
-    ${sg ? `<a class="sugg-recept" href="${sg.los ? '#week' : '#r/' + encodeURIComponent(sg.r.id)}"><b>${esc(sg.r.titel)}</b><span>${esc(sg.r.categorie||'')}${sg.r.sub ? ' · ' + esc(sg.r.sub) : ''}${sg.r.tijd ? ' · ' + sg.r.tijd + ' min' : ''}</span>${sg.gegeten ? '<span class="sugg-ok">Eet smakelijk! Morgen een nieuwe suggestie.</span>' : ''}</a>`
+    ${sg ? `<a class="sugg-recept" href="${sg.los ? '#week' : '#r/' + encodeURIComponent(sg.r.id)}"><b>${esc(sg.r.titel)}</b><span>${esc(sg.r.categorie||'')}${sg.r.sub ? ' · ' + esc(soortNaam(sg.r.sub)) : ''}${sg.r.tijd ? ' · ' + sg.r.tijd + ' min' : ''}</span>${sg.gegeten ? '<span class="sugg-ok">Eet smakelijk! Morgen een nieuwe suggestie.</span>' : ''}</a>`
          : `<div class="sugg-recept"><span>Geen suggestie: alles is de laatste 2 weken al gegeten.</span></div>`}
     <div class="sugg-onder">
       <div class="r1"><span>Laatste 7 dagen <a href="#week">aanpassen</a></span>${sg && !sg.gegeten ? `<button class="mini" id="anderSugg">Andere</button>` : ''}</div>
@@ -641,7 +646,6 @@ function suggestieHtml(){
 let catOpen = false, catOpenBijStart = false;
 function toonHome(){
   const tel = (c, sb) => recepten.filter(r => (!c || r.categorie === c) && (!sb || r.sub === sb)).length;
-  const snel = recepten.filter(r => r.tijd && r.tijd <= 30).length;
   const rij = (href, naam, n, uitleg) => `<a class="cat-rij" href="${href}"><span><b>${esc(naam)}</b>${uitleg ? ` <small>${esc(uitleg)}</small>` : ''}</span><span class="n">${n}</span><span class="pijl">›</span></a>`;
   $('#app').innerHTML = `
   <div class="home paneel">
@@ -656,11 +660,12 @@ function toonHome(){
       </div>
     </div>
     <div class="uitvouw ${catOpen ? 'open' : ''}" id="catLijst">
-      <div class="cat-kop">Hoofdgroep</div>
-      ${CATEGORIEEN.map(c => rij('#cat/' + encodeURIComponent(c), c, tel(c, null), CAT_UITLEG[c])).join('')}
+      <div class="cat-kop">Warme maaltijden</div>
+      ${WARM.map(c => rij('#cat/' + encodeURIComponent(c), c, tel(c, null), CAT_UITLEG[c])).join('')}
       <div class="cat-kop">Soort</div>
-      ${SUBS.map(sb => rij('#soort/' + encodeURIComponent(sb), sb, tel(null, sb))).join('')}
-      ${rij('#soort/Snel', 'Snel klaar', snel, '30 min of korter')}
+      ${SOORT_VLEES.map(sb => rij('#soort/' + encodeURIComponent(sb), sb, tel(null, sb))).join('')}
+      <div class="cat-kop">Overige</div>
+      ${SOORT_OVERIG.map(sb => rij('#soort/' + encodeURIComponent(sb), soortNaam(sb), tel(null, sb))).join('')}
     </div>
   </div>`;
   if ($('#anderSugg')) $('#anderSugg').onclick = () => { suggestieVandaag(true); toonHome(); };
@@ -824,7 +829,7 @@ function toonLijst(){
     (!q || score(r, q) > 0));
   if (q) lijst.sort((a,b) => score(b,q) - score(a,q) || a.titel.localeCompare(b.titel,'nl'));
   const vanCat = filterCat !== 'Alles' || filterSub !== 'Alles' || alleenSnel;
-  const kop = [filterCat==='Alles'?'':filterCat, filterSub==='Alles'?'':filterSub.toLowerCase(), alleenSnel?'(snel)':''].filter(Boolean).join(' · ');
+  const kop = [filterCat==='Alles'?'':filterCat, filterSub==='Alles'?'':soortNaam(filterSub), alleenSnel?'(snel)':''].filter(Boolean).join(' · ');
   $('#app').innerHTML = `
   <section class="paneel">
     <div class="paneel-kop">
@@ -834,7 +839,7 @@ function toonLijst(){
     </div>
     ${lijst.length ? `<div class="lijst">${lijst.map(r => `
       <a class="item" href="#r/${encodeURIComponent(r.id)}">
-        <span class="t"><b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(r.sub) : ''}</span></span>
+        <span class="t"><b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(soortNaam(r.sub)) : ''}</span></span>
         <span class="tijd">${r.tijd ? r.tijd+' min' : ''}</span>
       </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden.</div>`}
     ${q && location.hash === '#zoek' ? `<div class="web">
@@ -865,7 +870,7 @@ function toonRecept(id){
       ${r.foto ? `<img class="foto" src="${esc(r.foto)}" alt="">` : ''}
       <div class="info">
         <h1>${esc(r.titel)}</h1>
-        ${r.categorie ? `<span class="cat">${esc(r.categorie)}</span>` : ''}${r.sub ? `<span class="cat soort">${esc(r.sub)}</span>` : ''}
+        ${r.categorie ? `<span class="cat">${esc(r.categorie)}</span>` : ''}${r.sub ? `<span class="cat soort">${esc(soortNaam(r.sub))}</span>` : ''}
       </div>
       <div class="meta">
         <div>${r.tijd||'?'} min</div>
@@ -959,7 +964,7 @@ function toonForm(id, web){
       <label>Naam van het recept<input name="titel" required value="${esc(v.titel)}" placeholder="Bijv. Stamppot boerenkool"></label>
       <div class="twee">
         <label>Hoofdgroep<select name="categorie">${CATEGORIEEN.map(c => `<option ${c===v.categorie?'selected':''}>${c}</option>`).join('')}</select></label>
-        <label>Soort<select name="sub">${SUBS.map(c => `<option ${c===v.sub?'selected':''}>${c}</option>`).join('')}</select></label>
+        <label>Soort<select name="sub"><option value="" ${!v.sub?'selected':''}>(geen)</option>${SUBS.map(c => `<option value="${c}" ${c===v.sub?'selected':''}>${soortNaam(c)}</option>`).join('')}</select></label>
       </div>
       <div class="twee">
         <label>Tijd (min)<input name="tijd" type="number" min="0" inputmode="numeric" value="${esc(v.tijd)}"></label>

@@ -250,7 +250,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '6.1';
+const VERSIE = '6.2';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -298,6 +298,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'nanaimo-taart', titel:'Nanaimo-taart (Nanaimo bars)', categorie:'Overige', sub:'Taart en cake', tijd:210, personen:16, foto:'', link:'https://www.jocooks.com/recipes/nanaimo-bars/',
+   ingredienten:['115 g roomboter (bodem)','50 g suiker','5 el cacaopoeder','1 groot ei (losgeklopt)','175 g digestive koekjes (fijngemaakt)','70 g amandelen (fijngehakt)','80 g kokosrasp','170 g roomboter (middenlaag, zacht)','60 ml slagroom','3 el custardpoeder','360 g poedersuiker','115 g pure chocolade','30 g roomboter (bovenlaag)'],
+   stappen:['Bekleed een vierkante bakvorm (20 x 20 cm) met bakpapier. Laat het papier over de rand hangen.','Bodem: smelt 115 g boter met de suiker en de cacao op laag vuur.','Roer het ei erdoor. Blijf roeren tot het een beetje dik wordt. Haal de pan van het vuur.','Roer de koekkruimels, de kokos en de amandelen erdoor.','Druk dit stevig in de vorm. Zet in de koelkast.','Middenlaag: klop 170 g zachte boter, slagroom, custardpoeder en poedersuiker licht en glad.','Smeer dit over de koude bodem. Zet weer in de koelkast.','Bovenlaag: smelt de chocolade met 30 g boter op laag vuur. Laat iets afkoelen.','Giet de chocolade over de koude middenlaag. Strijk glad en tik de vorm zachtjes op het aanrecht.','Zet de taart minstens 3 uur in de koelkast.','Til de taart aan het bakpapier uit de vorm. Snijd in 16 blokjes met een warm, droog mes.'],
+   notitie:'Een klassieke Canadese taart zonder oven. Bron: jocooks.com (omgerekend van cups naar grammen; digestive koekjes in plaats van graham crackers). Bewaren: 3 à 4 dagen in de koelkast, of 3 maanden in de vriezer. Geen custardpoeder? Gebruik maïzena met een snufje zout en wat vanille. Minder zoet: neem extra pure chocolade.'},
   {id:'macaroni-stroganoff', titel:'Macaroni stroganoff', categorie:'Pasta', sub:'Vlees', tijd:35, personen:4, foto:'', link:'https://brendakookt.nl/recepten/macaroni-stroganoff-2/',
    ingredienten:['375 g fusilli (of macaroni)','500 g rundergehakt','1 ui','2 teentjes knoflook','1 courgette','250 g champignons','1 rode paprika','3 el olijfolie (+ een beetje om te bakken)','3 el bloem','2 tl paprikapoeder','1 tl gedroogde oregano','500 ml runderbouillon','2 kleine blikjes tomatenpuree','1 snufje peper en zout'],
    stappen:['Snipper de ui. Pers 1 teentje knoflook.','Bak ui en knoflook in een beetje olie. Doe het gehakt erbij, bestrooi met peper en zout en bak het rul.','Snijd courgette en paprika in blokjes en de champignons in plakjes.','Doe de groente bij het gehakt. Bak kort mee.','Kook de pasta volgens de verpakking.','Saus: verwarm 3 el olie in een steelpan. Roer de bloem erdoor en bak 1 minuut.','Pers het tweede teentje knoflook erbij. Doe paprikapoeder en oregano erbij en warm kort mee.','Roer de bouillon en de tomatenpuree erdoor tot een gladde saus. Laat zachtjes pruttelen.','Proef: peper en zout.','Schep de saus door het gehakt met groente. Warm alles goed door.','Serveer de saus over de pasta.'],

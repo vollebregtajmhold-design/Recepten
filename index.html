@@ -250,7 +250,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '5.9';
+const VERSIE = '6.1';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Soep','Overige'];          // hoofdgroep
@@ -298,6 +298,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'macaroni-stroganoff', titel:'Macaroni stroganoff', categorie:'Pasta', sub:'Vlees', tijd:35, personen:4, foto:'', link:'https://brendakookt.nl/recepten/macaroni-stroganoff-2/',
+   ingredienten:['375 g fusilli (of macaroni)','500 g rundergehakt','1 ui','2 teentjes knoflook','1 courgette','250 g champignons','1 rode paprika','3 el olijfolie (+ een beetje om te bakken)','3 el bloem','2 tl paprikapoeder','1 tl gedroogde oregano','500 ml runderbouillon','2 kleine blikjes tomatenpuree','1 snufje peper en zout'],
+   stappen:['Snipper de ui. Pers 1 teentje knoflook.','Bak ui en knoflook in een beetje olie. Doe het gehakt erbij, bestrooi met peper en zout en bak het rul.','Snijd courgette en paprika in blokjes en de champignons in plakjes.','Doe de groente bij het gehakt. Bak kort mee.','Kook de pasta volgens de verpakking.','Saus: verwarm 3 el olie in een steelpan. Roer de bloem erdoor en bak 1 minuut.','Pers het tweede teentje knoflook erbij. Doe paprikapoeder en oregano erbij en warm kort mee.','Roer de bouillon en de tomatenpuree erdoor tot een gladde saus. Laat zachtjes pruttelen.','Proef: peper en zout.','Schep de saus door het gehakt met groente. Warm alles goed door.','Serveer de saus over de pasta.'],
+   notitie:'Bron: brendakookt.nl. Voor 4 à 5 personen. De saus kun je goed invriezen. Tip uit de reacties: maak de saus romig met een scheutje room.'},
   {id:'kersttulband', titel:'Kersttulband', categorie:'Overige', sub:'Taart en cake', tijd:100, personen:16, foto:'', link:'https://rutgerbakt.nl/kerst-recepten/lekkerste-kersttulband-recept/',
    ingredienten:['125 g tuttifrutti (of alleen gedroogde abrikozen)','75 g blanke rozijnen','50 g cranberry\'s','80 ml amaretto (of cognac of appelsap)','250 g amandelspijs','200 g roomboter (op kamertemperatuur)','125 g witte basterdsuiker','1/4 tl zout','1 tl vanille-extract','1 citroen (de geraspte schil)','4 eieren (op kamertemperatuur)','200 g bloem','3,5 tl bakpoeder','2 el bloem (voor de vruchten)','1 beetje boter en paneermeel (voor de vorm)','1 beetje poedersuiker (om te bestuiven)','125 g poedersuiker + 1,5 à 2 el water (glazuur, mag je weglaten)','20 g amandelschaafsel, geroosterd (mag je weglaten)'],
    stappen:['De avond ervoor: snijd de tuttifrutti klein. Meng met rozijnen, cranberry\'s en amaretto. Laat een nacht staan.','Verwarm de oven voor op 160 °C (boven- en onderwarmte).','Vet de tulbandvorm (ongeveer 2,4 liter) goed in met boter. Bestrooi met paneermeel en klop het teveel eruit.','Klop spijs, boter, basterdsuiker, zout, vanille en citroenrasp ongeveer 5 minuten romig.','Doe de eieren er één voor één bij. Klop na elk ei goed.','Meng de bloem met het bakpoeder. Spatel dit in delen door het beslag.','Laat de vruchten uitlekken. Bestuif ze met 2 el bloem.','Schep de vruchten door het beslag. Doe het beslag in de vorm.','Bak 60 à 70 minuten. Prik met een satéprikker: er mag geen beslag meer aan zitten.','Laat de tulband 10 minuten in de vorm afkoelen.','Stort hem op een rooster. Laat helemaal afkoelen.','Bestuif met poedersuiker. Of: roer poedersuiker met water tot glazuur, giet het erover en strooi het amandelschaafsel erop.'],
@@ -641,8 +645,6 @@ function toonHome(){
     <div class="tegels">
       <button class="tegel hoofd" id="tZoek">Zoeken</button>
       <button class="tegel ${catOpen ? 'aan' : ''}" id="tCat">Categorieën <span class="pijl-klein">${catOpen ? '▲' : '▼'}</span></button>
-      <a class="tegel" href="#nieuw">Nieuw recept</a>
-      <a class="tegel" href="#instellingen">Instellingen</a>
       <div class="extern-rij">
         <a class="tegel extern" href="https://brendakookt.nl/recepten/" target="_blank" rel="noopener">Brenda Kookt</a>
         <a class="tegel extern" href="https://www.leukerecepten.nl/" target="_blank" rel="noopener">Leuke Recepten</a>

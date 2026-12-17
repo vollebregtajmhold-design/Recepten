@@ -152,6 +152,21 @@ a.week{text-decoration:none}
 .foto-veld .lbl{font-weight:800;color:var(--groen);font-size:.92rem}
 .foto-veld img{width:100%;max-width:420px;aspect-ratio:16/10;object-fit:cover;border-radius:10px;border:2px solid var(--rand)}
 .foto-knoppen{display:flex;gap:8px;flex-wrap:wrap}
+
+.kerstboom{width:1.15em;height:1.35em;vertical-align:-.25em;margin-right:4px;overflow:visible}
+.kerstboom .lampje{fill:#ffd84d;animation:twinkel 1.6s ease-in-out infinite}
+.kerstboom .l2{fill:#ff5a5a;animation-delay:.3s}
+.kerstboom .l3{fill:#6fc3ff;animation-delay:.7s}
+.kerstboom .l4{fill:#ff9a3c;animation-delay:1.1s}
+.kerstboom .l5{fill:#ff6fd0;animation-delay:.5s}
+.kerstboom .l6{fill:#fff3a6;animation-delay:.9s}
+@keyframes twinkel{0%,100%{opacity:.25}50%{opacity:1;filter:drop-shadow(0 0 1.5px currentColor)}}
+@media (prefers-reduced-motion: reduce){.kerstboom .lampje{animation:none;opacity:1}}
+.item .boom{margin-right:1px}
+.kerstvink{color:#b3261e}
+.kerstvink.af .vink{background:#b3261e;border-color:#b3261e}
+.cat-rij[href="#kerst"]{background:#fdecec}
+.cat-rij[href="#kerst"] b{color:#b3261e}
 .plakrij{display:flex;gap:8px}
 .plakrij input{flex:1;min-width:0}
 .totaal{padding:11px 12px;border-top:1px solid var(--rand);background:#e3f1ea;font-weight:700}
@@ -250,7 +265,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '6.6';
+const VERSIE = '6.9';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -281,6 +296,7 @@ const DAGBOEK_ID = '_dagboek', DAGBOEK_KEY = 'receptenpilot_dagboek';
 let filterCat = 'Alles';
 let filterSub = 'Alles';
 let alleenSnel = false;
+let alleenKerst = false;
 let zoekTekst = '';
 let wakeLock = null;
 /* Vinkjes en personen worden op dit toestel onthouden (ook na sluiten) */
@@ -304,6 +320,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'carpaccio-glaasje', titel:'Carpaccio in een glaasje (met truffelmayonaise)', categorie:'Overige', sub:'Voorgerecht en hapje', tijd:30, personen:3, kerst:true, foto:'', link:'https://www.lekkerensimpel.com/carpaccio-met-truffelmayonaise-in-een-glaasje/',
+   ingredienten:['200 g carpaccio','3 el truffelmayonaise','75 g rucola','50 g Parmezaanse kaas (vlokken)','10 zongedroogde tomaatjes','3 el pijnboompitten','1 beetje olie uit de pot zongedroogde tomaten','1 snufje peper en zout'],
+   stappen:['Snijd de zongedroogde tomaatjes in stukjes.','Rooster de pijnboompitten in een droge pan tot ze bruin zijn.','Snijd de rucola fijn.','Doe rucola, tomaatjes, carpaccio, pijnboompitten, Parmezaanse kaas, peper en zout in een kom.','Doe er een beetje olie van de tomaatjes bij en schep alles om.','Verdeel de salade over 2 à 3 glazen.','Doe op elk glas een lepel truffelmayonaise.','Strooi er nog wat Parmezaanse kaas of pijnboompitten over.'],
+   notitie:'Bron: lekkerensimpel.com. Feestelijk voorgerecht voor kerst of oud en nieuw. Tip van mij: maak de salade pas vlak voor het serveren, anders wordt de rucola slap. Voor 6 personen: tik op + en neem 6 glaasjes.'},
   {id:'spruitjes-oven', titel:'Spruitjes uit de oven', categorie:'Overige', sub:'Bijgerecht', tijd:40, personen:4, foto:'', link:'https://www.lekkerensimpel.com/spruitjes-uit-de-oven/',
    ingredienten:['500 g spruitjes','4 el olijfolie','2 tl tijm','1 citroen (de geraspte schil)','25 g Parmezaanse kaas','1 snufje peper en zout'],
    stappen:['Verwarm de oven voor op 180 °C.','Leg bakpapier op een bakplaat.','Snijd het kontje van de spruitjes. Haal de buitenste blaadjes eraf en spoel ze af.','Snijd een klein kruisje of sneetje in de onderkant.','Meng de spruitjes met de olijfolie, tijm, peper en zout.','Verdeel ze over de bakplaat.','Rooster ze 25 à 30 minuten in de oven.','Rasp de Parmezaanse kaas en de citroenschil erover.'],
@@ -663,7 +683,7 @@ function suggestieHtml(){
 let catOpen = false, catOpenBijStart = false;
 function toonHome(){
   const tel = (c, sb) => recepten.filter(r => (!c || r.categorie === c) && (!sb || r.sub === sb)).length;
-  const rij = (href, naam, n, uitleg) => `<a class="cat-rij" href="${href}"><span><b>${esc(naam)}</b>${uitleg ? ` <small>${esc(uitleg)}</small>` : ''}</span><span class="n">${n}</span><span class="pijl">›</span></a>`;
+  const rij = (href, naam, n, uitleg) => `<a class="cat-rij" href="${href}"><span>${href === '#kerst' ? BOOM : ''}<b>${esc(naam)}</b>${uitleg ? ` <small>${esc(uitleg)}</small>` : ''}</span><span class="n">${n}</span><span class="pijl">›</span></a>`;
   $('#app').innerHTML = `
   <div class="home paneel">
     ${suggestieHtml()}
@@ -677,6 +697,7 @@ function toonHome(){
       </div>
     </div>
     <div class="uitvouw ${catOpen ? 'open' : ''}" id="catLijst">
+      ${rij('#kerst', 'Kerstmenu', recepten.filter(r => r.kerst).length, 'recepten met een kerstvinkje')}
       <div class="cat-kop">Warme maaltijden</div>
       ${WARM.map(c => rij('#cat/' + encodeURIComponent(c), c, tel(c, null), CAT_UITLEG[c])).join('')}
       ${rij('#cat/Overige', 'Overige maaltijden', recepten.filter(overigeMaaltijd).length, 'fondue, pizza, nacho\'s…')}
@@ -690,7 +711,7 @@ function toonHome(){
   $('#tCat').onclick = () => { catOpen = !catOpen; toonHome(); if (catOpen) $('#catLijst').scrollIntoView({behavior:'smooth', block:'nearest'}); };
   // zoeken: toetsenbord direct openen (ook op iPhone)
   $('#tZoek').onclick = () => {
-    filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false;
+    filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false; alleenKerst = false;
     $('#subbalk').style.display = ''; $('#zoek').value = zoekTekst = ''; $('#zoek').focus();
     location.hash = '#zoek';
   };
@@ -800,6 +821,19 @@ function markeer(tekst, q){
   if (i < 0) return esc(tekst);
   return esc(tekst.slice(0,i)) + '<mark>' + esc(tekst.slice(i, i+q.length)) + '</mark>' + esc(tekst.slice(i+q.length));
 }
+
+/* ---------- Kerstboompje met twinkelende lichtjes ---------- */
+const BOOM = `<svg class="kerstboom" viewBox="0 0 24 28" aria-label="kerst" role="img">
+  <polygon points="12,1.5 13.3,4.6 16.6,4.8 14,6.8 14.9,10 12,8.2 9.1,10 10,6.8 7.4,4.8 10.7,4.6" fill="#f5c400"/>
+  <polygon points="12,6 18,13 15.5,13 20.5,19 17.5,19 22.5,25 1.5,25 6.5,19 3.5,19 8.5,13 6,13" fill="#1f7a3a"/>
+  <rect x="10.3" y="25" width="3.4" height="2.8" fill="#7a4a24"/>
+  <circle class="lampje l1" cx="11" cy="11.5" r="1.5"/>
+  <circle class="lampje l2" cx="14.2" cy="15" r="1.5"/>
+  <circle class="lampje l3" cx="8.6" cy="17" r="1.5"/>
+  <circle class="lampje l4" cx="12.4" cy="20" r="1.5"/>
+  <circle class="lampje l5" cx="17.2" cy="22.4" r="1.5"/>
+  <circle class="lampje l6" cx="6.6" cy="22.6" r="1.5"/>
+</svg>`;
 /* ---------- Weergave ---------- */
 function render(behoud){
   const h = location.hash;
@@ -820,9 +854,13 @@ function render(behoud){
   if (h.startsWith('#edit/')) return toonForm(decodeURIComponent(h.slice(6)));
   if (h === '#instellingen') return toonInstellingen();
   if (h === '#week') return toonWeek();
+  if (h === '#kerst'){
+    filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false; alleenKerst = true; zoekTekst = ''; $('#zoek').value = '';
+    history.replaceState(null, '', '#lijst'); return render();
+  }
   if (h.startsWith('#cat/') || h.startsWith('#soort/')){
     const naam = decodeURIComponent(h.split('/')[1]);
-    filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false; zoekTekst = ''; $('#zoek').value = '';
+    filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false; alleenKerst = false; zoekTekst = ''; $('#zoek').value = '';
     if (naam === 'Snel') alleenSnel = true; else if (h.startsWith('#cat/')) filterCat = naam; else filterSub = naam;
     history.replaceState(null, '', '#lijst'); return render();
   }
@@ -844,10 +882,11 @@ function toonLijst(){
     (filterCat === 'Alles' || (filterCat === 'Overige' ? overigeMaaltijd(r) : r.categorie === filterCat)) &&
     (filterSub === 'Alles' || r.sub === filterSub) &&
     (!alleenSnel || (r.tijd && r.tijd <= 30)) &&
+    (!alleenKerst || r.kerst) &&
     (!q || score(r, q) > 0));
   if (q) lijst.sort((a,b) => score(b,q) - score(a,q) || a.titel.localeCompare(b.titel,'nl'));
-  const vanCat = filterCat !== 'Alles' || filterSub !== 'Alles' || alleenSnel;
-  const kop = [filterCat==='Alles'?'':filterCat==='Overige'?'Overige maaltijden':filterCat, filterSub==='Alles'?'':soortNaam(filterSub), alleenSnel?'(snel)':''].filter(Boolean).join(' · ');
+  const vanCat = filterCat !== 'Alles' || filterSub !== 'Alles' || alleenSnel || alleenKerst;
+  const kop = [alleenKerst?'Kerstmenu':'', filterCat==='Alles'?'':filterCat==='Overige'?'Overige maaltijden':filterCat, filterSub==='Alles'?'':soortNaam(filterSub), alleenSnel?'(snel)':''].filter(Boolean).join(' · ');
   $('#app').innerHTML = `
   <section class="paneel">
     <div class="paneel-kop">
@@ -857,7 +896,7 @@ function toonLijst(){
     </div>
     ${lijst.length ? `<div class="lijst">${lijst.map(r => `
       <a class="item" href="#r/${encodeURIComponent(r.id)}">
-        <span class="t"><b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(soortNaam(r.sub)) : ''}</span></span>
+        <span class="t">${r.kerst ? '<span class="boom" title="Op het kerstmenu">' + BOOM + '</span>' : ''}<b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(soortNaam(r.sub)) : ''}</span></span>
         <span class="tijd">${r.tijd ? r.tijd+' min' : ''}</span>
       </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden.</div>`}
     ${q && location.hash === '#zoek' ? `<div class="web">
@@ -909,6 +948,11 @@ function toonRecept(id){
         <li data-s="${i}" class="${A.s.has(i)?'af':''}"><span class="nr">${A.s.has(i)?'✓':i+1}</span><span class="tx">${esc(s)}</span></li>`).join('')}
       </ol>
       ${pct === 100 ? `<div class="rij" style="font-weight:800;color:var(--groen)">Klaar! Eet smakelijk.</div>` : ''}
+      <div class="gegeten kerstvink ${r.kerst ? 'af' : ''}" id="kerstVink">
+        <span class="vink">✓</span>
+        <span class="gt">${BOOM} Op het kerstmenu</span>
+        <span class="laatst">${r.kerst ? 'ja' : ''}</span>
+      </div>
       <div class="gegeten ${r.laatstGegeten === vandaag() ? 'af' : ''}" id="gegeten">
         <span class="vink">✓</span>
         <span class="gt">Vandaag gegeten</span>
@@ -934,6 +978,12 @@ function toonRecept(id){
     const data = await kiesFoto(); if (!data) return;
     try{ await opslag.bewaar({...r, foto: data}); }catch{ return; }
     toast('Foto opgeslagen'); toonRecept(id); scrollTo(0,0);
+  };
+  $('#kerstVink').onclick = async () => {
+    const y = scrollY;
+    try{ await opslag.bewaar({...r, kerst: !r.kerst}); }catch{ return; }
+    toast(!r.kerst ? 'Op het kerstmenu gezet' : 'Van het kerstmenu gehaald');
+    toonRecept(id); scrollTo(0, y);
   };
   $('#gegeten').onclick = async () => {
     const nu = vandaag(), y = scrollY;
@@ -1017,7 +1067,7 @@ function toonForm(id, web){
     const regels = s => s.split('\n').map(x => x.trim()).filter(Boolean);
     const nieuw = {
       id: r ? r.id : (d.titel.toLowerCase().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'') || 'recept') + '-' + Date.now().toString(36),
-      titel:d.titel.trim(), categorie:d.categorie, sub:d.sub, tijd:+d.tijd||0, personen:+d.personen||1, foto:d.foto.trim(), link:(d.link||'').trim(), laatstGegeten:(r && r.laatstGegeten) || '', vorigGegeten:(r && r.vorigGegeten) || '',
+      titel:d.titel.trim(), categorie:d.categorie, sub:d.sub, tijd:+d.tijd||0, personen:+d.personen||1, foto:d.foto.trim(), link:(d.link||'').trim(), laatstGegeten:(r && r.laatstGegeten) || '', kerst:!!(r && r.kerst), vorigGegeten:(r && r.vorigGegeten) || '',
       ingredienten:regels(d.ingredienten), stappen:regels(d.stappen), notitie:d.notitie.trim()
     };
     await opslag.bewaar(nieuw);

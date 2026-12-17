@@ -162,6 +162,14 @@ a.week{text-decoration:none}
 .kerstboom .l6{fill:#fff3a6;animation-delay:.9s}
 @keyframes twinkel{0%,100%{opacity:.25}50%{opacity:1;filter:drop-shadow(0 0 1.5px currentColor)}}
 @media (prefers-reduced-motion: reduce){.kerstboom .lampje{animation:none;opacity:1}}
+.modus{display:flex;gap:8px;padding:10px 14px;background:var(--creme);border-top:1px solid var(--rand)}
+.modus .chip{flex:1;text-align:center}
+.ingr small.voor{display:block;color:var(--grijs);font-size:.78rem;font-weight:600}
+.eigen-in{display:flex;gap:8px;padding:10px 14px;background:var(--creme);border-top:1px solid var(--rand)}
+.eigen-in input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px 12px;border:2px solid var(--rand);border-radius:10px;background:#fff}
+.eigen-in .knop{flex:0 0 auto}
+.ingr.eigen li{align-items:center}
+.ingr.eigen .weg{text-decoration:none;opacity:1;border:0;background:none;color:var(--grijs);font-size:1.4rem;line-height:1;padding:0 6px;cursor:pointer}
 .mini.kerstlijst{background:#b3261e;border-color:#b3261e;color:#fff;text-decoration:none}
 .item .boom{margin-right:1px}
 .kerstvink{color:#b3261e}
@@ -266,7 +274,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '7.1';
+const VERSIE = '7.3';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -294,6 +302,9 @@ const emoji = c => ({Rijst:'🍚',Pasta:'🍝',AVG:'🥔',Overige:'🍽️',Vlee
 let recepten = [];
 let dagboek = {};   // per dag: {cat, titel}
 const DAGBOEK_ID = '_dagboek', DAGBOEK_KEY = 'receptenpilot_dagboek';
+let eigenLijst = [];   // eigen boodschappen: {id, tekst, af}
+const EIGEN_ID = '_eigenlijst', EIGEN_KEY = 'receptenpilot_eigenlijst';
+let eigenConcept = '';
 let filterCat = 'Alles';
 let filterSub = 'Alles';
 let alleenSnel = false;
@@ -515,7 +526,9 @@ const opslag = {
         const luister = () => stop = fs.onSnapshot(fs.collection(this.db,'recepten'), async snap => {
           const boek = snap.docs.find(d => d.id === DAGBOEK_ID);
           dagboek = (boek && boek.data().dagen) || {};
-          recepten = snap.docs.filter(d => d.id !== DAGBOEK_ID).map(d => ({id:d.id, ...d.data()}));
+          const eigen = snap.docs.find(d => d.id === EIGEN_ID);
+          eigenLijst = (eigen && eigen.data().items) || [];
+          recepten = snap.docs.filter(d => d.id !== DAGBOEK_ID && d.id !== EIGEN_ID).map(d => ({id:d.id, ...d.data()}));
           // nieuwe voorbeeldrecepten toevoegen (elk recept maar 1 keer per browser)
           if (eersteKeer){
             eersteKeer = false;
@@ -543,6 +556,7 @@ const opslag = {
       }catch(e){ console.error(e); toast('Firebase lukt niet, ik gebruik lokaal'); }
     }
     try{ dagboek = JSON.parse(localStorage.getItem(DAGBOEK_KEY)) || {}; }catch{ dagboek = {}; }
+    try{ eigenLijst = JSON.parse(localStorage.getItem(EIGEN_KEY)) || []; }catch{ eigenLijst = []; }
     try{ recepten = JSON.parse(localStorage.getItem(LS_KEY)) || null; }catch{ recepten = null; }
     if (!recepten){
       // oude recepten meenemen naar de nieuwe indeling
@@ -580,6 +594,14 @@ const opslag = {
       return;
     }
     try{ localStorage.setItem(DAGBOEK_KEY, JSON.stringify(dagboek)); }catch{}
+  },
+  async bewaarEigen(){
+    if (this.db){
+      try{ await this.fs.setDoc(this.fs.doc(this.db,'recepten',EIGEN_ID), {titel:'_eigenlijst', items:eigenLijst}); }
+      catch(e){ toast('Opslaan lukt niet'); }
+      return;
+    }
+    try{ localStorage.setItem(EIGEN_KEY, JSON.stringify(eigenLijst)); }catch{}
   },
   async bewaar(r){
     if (this.db){
@@ -772,24 +794,75 @@ function boodschappen(){
   }).filter(x => x.items.length);
 }
 function toonBoodschappen(){
+  const modus = localStorage.getItem(MODUS_KEY) || 'recept';
   const lijst = boodschappen(), gekocht = leesGekocht();
-  const totaal = lijst.reduce((n, x) => n + x.items.length, 0);
-  const nog = lijst.reduce((n, x) => n + x.items.filter(it => !gekocht.has(it.sleutel)).length, 0);
+  const per = modus === 'afdeling' ? samengevoegd() : null;
+  const alle = per ? per : lijst.flatMap(x => x.items);
+  const totaal = alle.length, klaar = alle.filter(it => gekocht.has(it.sleutel)).length;
+  const regel = it => `<li data-k="${esc(it.sleutel)}" class="${gekocht.has(it.sleutel) ? 'af' : ''}"><span class="vink">✓</span><span>${esc(it.tekst)}${it.recepten && it.recepten.size > 1 ? `<small class="voor">voor ${[...it.recepten].map(esc).join(', ')}</small>` : ''}</span></li>`;
+  let inhoud = '';
+  if (per){
+    let huidig = '';
+    for (const it of per){
+      if (it.afdeling !== huidig){ if (huidig) inhoud += '</ul>'; huidig = it.afdeling; inhoud += `<div class="sectie">${esc(huidig)}</div><ul class="ingr">`; }
+      inhoud += regel(it);
+    }
+    if (huidig) inhoud += '</ul>';
+  } else {
+    inhoud = lijst.map(x => `
+      <div class="sectie"><a href="#r/${encodeURIComponent(x.r.id)}" style="color:inherit;text-decoration:none">${esc(x.r.titel)}</a> <span class="nog" style="color:var(--grijs)">${x.p} pers</span></div>
+      <ul class="ingr">${x.items.map(regel).join('')}</ul>`).join('');
+  }
   $('#app').innerHTML = `
   <button class="terug" onclick="location.hash='#kerst'">← Kerstmenu</button>
   <section class="paneel">
-    <div class="paneel-kop"><h2>${BOOM}Boodschappenlijst</h2><span style="font-weight:800;color:var(--groen)">${totaal - nog}/${totaal}</span></div>
+    <div class="paneel-kop"><h2>${BOOM}Boodschappenlijst</h2><span style="font-weight:800;color:var(--groen)">${klaar}/${totaal}</span></div>
     ${lijst.length ? `
-      <div class="rij" style="background:var(--wit);font-size:.92rem">Hier staan alle ingrediënten van het kerstmenu die je <b>niet</b> hebt afgevinkt. Tik in de winkel aan wat je hebt gepakt.</div>
-      ${lijst.map(x => `
-        <div class="sectie"><a href="#r/${encodeURIComponent(x.r.id)}" style="color:inherit;text-decoration:none">${esc(x.r.titel)}</a> <span class="nog" style="color:var(--grijs)">${x.p} pers</span></div>
-        <ul class="ingr">${x.items.map(it => `<li data-k="${esc(it.sleutel)}" class="${gekocht.has(it.sleutel) ? 'af' : ''}"><span class="vink">✓</span><span>${esc(it.tekst)}</span></li>`).join('')}</ul>`).join('')}
+      <div class="modus">
+        <button class="chip ${modus === 'recept' ? 'aan' : ''}" data-m="recept">Per recept</button>
+        <button class="chip ${modus === 'afdeling' ? 'aan' : ''}" data-m="afdeling">Per afdeling</button>
+      </div>
+      <div class="rij" style="background:var(--wit);font-size:.92rem">${per ? 'Gesorteerd zoals in de supermarkt. Wat vaker voorkomt, is opgeteld.' : 'Alle ingrediënten van het kerstmenu die je <b>niet</b> hebt afgevinkt.'} Tik aan wat je hebt gepakt.</div>
+      ${inhoud}
       <div class="knoppen">
         <button class="knop paars" id="deelLijst">Delen / kopiëren</button>
         <button class="knop licht" id="wisGekocht">Vinkjes wissen</button>
       </div>`
-    : `<div class="leeg" style="color:var(--grijs)">Er staat nog niets op de lijst.<br>Zet bij een recept het vinkje <b>Op het kerstmenu</b> aan.</div>`}
+    : `<div class="leeg" style="color:var(--grijs)">Er staan nog geen recepten op de lijst.<br>Zet bij een recept het vinkje <b>Op het kerstmenu</b> aan.</div>`}
+  </section>
+  <section class="paneel">
+    <div class="paneel-kop"><h2>Eigen boodschappen</h2><span style="font-weight:800;color:var(--groen)">${eigenLijst.filter(i => i.af).length}/${eigenLijst.length}</span></div>
+    <form class="eigen-in" id="eigenForm">
+      <input id="eigenTekst" type="text" placeholder="Bijv. 2 pakken melk" autocomplete="off" enterkeyhint="done" value="${esc(eigenConcept)}">
+      <button class="knop paars" type="submit">Erbij</button>
+    </form>
+    ${eigenLijst.length ? `<ul class="ingr eigen">${eigenLijst.map(i => `<li data-e="${esc(i.id)}" class="${i.af ? 'af' : ''}"><span class="vink">✓</span><span style="flex:1">${esc(i.tekst)}</span><button class="weg" data-w="${esc(i.id)}" aria-label="Weghalen">×</button></li>`).join('')}</ul>
+      ${eigenLijst.some(i => i.af) ? `<div class="knoppen"><button class="knop licht" id="eigenOpruimen">Afgevinkte weghalen</button></div>` : ''}`
+    : `<div class="leeg" style="color:var(--grijs)">Typ hierboven wat je nog meer nodig hebt.</div>`}
   </section>`;
+  const inp = $('#eigenTekst');
+  inp.oninput = () => { eigenConcept = inp.value; };
+  $('#eigenForm').onsubmit = e => {
+    e.preventDefault();
+    const t = inp.value.trim(); if (!t) return;
+    eigenLijst.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), tekst: t, af: false});
+    eigenConcept = ''; opslag.bewaarEigen();
+    const y = scrollY; toonBoodschappen(); scrollTo(0, y); $('#eigenTekst').focus();
+  };
+  $('#app').querySelectorAll('li[data-e]').forEach(li => li.onclick = e => {
+    if (e.target.closest('.weg')) return;
+    const i = eigenLijst.find(x => x.id === li.dataset.e); if (!i) return;
+    i.af = !i.af; opslag.bewaarEigen();
+    const y = scrollY; toonBoodschappen(); scrollTo(0, y);
+  });
+  $('#app').querySelectorAll('.weg[data-w]').forEach(b => b.onclick = () => {
+    eigenLijst = eigenLijst.filter(x => x.id !== b.dataset.w); opslag.bewaarEigen();
+    const y = scrollY; toonBoodschappen(); scrollTo(0, y);
+  });
+  if ($('#eigenOpruimen')) $('#eigenOpruimen').onclick = () => {
+    eigenLijst = eigenLijst.filter(x => !x.af); opslag.bewaarEigen(); toonBoodschappen(); toast('Afgevinkte weggehaald');
+  };
+  $('#app').querySelectorAll('.modus .chip').forEach(b => b.onclick = () => { try{ localStorage.setItem(MODUS_KEY, b.dataset.m); }catch{} toonBoodschappen(); });
   $('#app').querySelectorAll('li[data-k]').forEach(li => li.onclick = () => {
     const k = li.dataset.k, g = leesGekocht(); g.has(k) ? g.delete(k) : g.add(k); bewaarGekocht(g);
     const y = scrollY; toonBoodschappen(); scrollTo(0, y);
@@ -797,16 +870,77 @@ function toonBoodschappen(){
   if ($('#wisGekocht')) $('#wisGekocht').onclick = () => { bewaarGekocht(new Set()); toonBoodschappen(); toast('Vinkjes gewist'); };
   if ($('#deelLijst')) $('#deelLijst').onclick = async () => {
     const g = leesGekocht();
-    const tekst = 'Boodschappenlijst kerst\n' + boodschappen().map(x => {
-      const rest = x.items.filter(it => !g.has(it.sleutel));
-      return rest.length ? '\n' + x.r.titel + ' (' + x.p + ' pers)\n' + rest.map(it => '- ' + it.tekst).join('\n') : '';
-    }).join('\n');
-    try{
-      if (navigator.share){ await navigator.share({title: 'Boodschappenlijst kerst', text: tekst}); return; }
-    }catch(e){ if (e && e.name === 'AbortError') return; }
+    let tekst = 'Boodschappenlijst kerst\n';
+    if (per){
+      let huidig = '';
+      for (const it of samengevoegd().filter(it => !g.has(it.sleutel))){
+        if (it.afdeling !== huidig){ huidig = it.afdeling; tekst += '\n' + huidig + '\n'; }
+        tekst += '- ' + it.tekst + '\n';
+      }
+    } else {
+      tekst += boodschappen().map(x => {
+        const rest = x.items.filter(it => !g.has(it.sleutel));
+        return rest.length ? '\n' + x.r.titel + ' (' + x.p + ' pers)\n' + rest.map(it => '- ' + it.tekst).join('\n') : '';
+      }).join('\n');
+    }
+    const eigenRest = eigenLijst.filter(i => !i.af);
+    if (eigenRest.length) tekst += '\n\nEigen boodschappen\n' + eigenRest.map(i => '- ' + i.tekst).join('\n');
+    try{ if (navigator.share){ await navigator.share({title: 'Boodschappenlijst kerst', text: tekst}); return; } }
+    catch(e){ if (e && e.name === 'AbortError') return; }
     try{ await navigator.clipboard.writeText(tekst); toast('Lijst gekopieerd. Plak hem in WhatsApp.'); }
     catch{ toast('Kopiëren lukt niet'); }
   };
+}
+/* ---------- Boodschappen per afdeling (zoals in de supermarkt) ---------- */
+const MODUS_KEY = 'receptenpilot_lijstmodus';
+const AFDELINGEN = [
+  ['Groente & fruit', /aardappelpuree/],
+  ['Diepvries', /diepvries|bladerdeeg|kroket/],
+  ['Dranken', /wijn|amaretto|kirsch|cognac|marsala|espresso|koffie|appelsap|\brum\b/],
+  ['Pasta, rijst & wereld', /pasta|spaghetti|penne|fusilli|macaroni|lasagne|\brijst\b|bami|noedel|tortilla|ketjap|sambal|kokosmelk|soja|currypasta|chipotle|taco/],
+  ['Zuivel, kaas & eieren', /kaas|parmez|gruy|emmental|mozzarella|melk|room|crème|creme|boter|yoghurt|\bei(eren)?\b|eidooier|mascarpone|monchou/],
+  ['Kruiden & specerijen', /peper\b|zout|kaneel|nootmuskaat|paprikapoeder|kerrie|komijn|djint|oregano|tijm|laurier|kruidnagel|kruiden|chili|vanillestokje/],
+  ['Sauzen, olie & conserven', /mayonaise|ketchup|mosterd|saus|puree|blik|\bpot\b|olie|azijn|bouillon|augurk|zilverui|olijven|ananas|\bmais\b|kikkererwt|vlaaifruit|op sap|atjar|zongedroogd|appelstroop|jam|honing|dulce/],
+  ['Bakken & ontbijt', /bloem|bakmeel|suiker|vanille|bakpoeder|gist|ma[iï]zena|cacao|chocolade|custard|spijs|rozijn|tuttifrutti|cranberr|noten|walnot|pijnboom|amandel|kokosrasp|paneermeel|panko/],
+  ['Brood & koek', /brood|stokbro|wrap|pizzabodem|ontbijtkoek|lange vingers|koek|bastogne|speculaas|digestive|biscuit/],
+  ['Vlees & vis', /gehakt|\bkip|vlees|worst|spek|\bham\b|salami|zalm|carpaccio|riblap|fricandeau|hamlap|shoarma|garnal|\bvis\b|filet/],
+  ['Groente & fruit', /spruit|broccoli|champignon|tomaat|tomaten|rucola|\bsla\b|\bui\b|uien|sjalot|knoflook|prei|wortel|paprika|courgette|spinazie|andijvie|witlof|bloemkool|aardappel|kriel|appel|citroen|limoen|avocado|bosui|peterselie|bieslook|basilicum|gember|peer|banaan|komkommer|kool|selderij|asperge|kersen|druif|sinaasappel/],
+];
+function afdelingVan(naam){ const n = norm(naam); for (const [a, re] of AFDELINGEN) if (re.test(n)) return a; return 'Overig'; }
+const EENHEID = {g:'g', gr:'g', gram:'g', kg:'kg', ml:'ml', l:'l', liter:'l', el:'el', tl:'tl'};
+function ontleed(tekst){   // "600 g Gruyère (geraspt)" -> {aantal:600, eenheid:'g', naam:'Gruyère (geraspt)'}
+  const m = tekst.match(/^\s*(\d+(?:[.,]\d+)?(?:\/\d+)?|[½¼¾])\s*(.*)$/);
+  if (!m) return {aantal:null, eenheid:'', naam:tekst.trim()};
+  let aantal = {'½':.5,'¼':.25,'¾':.75}[m[1]] ?? getal(m[1]), rest = m[2];
+  const e = rest.match(/^(kg|gr|gram|g|ml|liter|l|el|tl)\b\.?\s*(.*)$/i);
+  let eenheid = '';
+  if (e){ eenheid = EENHEID[e[1].toLowerCase()]; rest = e[2]; }
+  if (eenheid === 'kg'){ aantal *= 1000; eenheid = 'g'; }
+  if (eenheid === 'l'){ aantal *= 1000; eenheid = 'ml'; }
+  return {aantal, eenheid, naam:rest.trim()};
+}
+function naamSleutel(naam){
+  let k = norm(naam).replace(/\(.*?\)/g, '').replace(/\b(verse|vers|geraspte?|fijngehakte?|grote?|kleine?|middelgrote?|rijpe?)\b/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (k.endsWith('eren')) k = k.slice(0, -4); else if (k.endsWith('en') && k.length > 4) k = k.slice(0, -2); else if (k.endsWith('s') && k.length > 4) k = k.slice(0, -1);
+  return k;
+}
+function samengevoegd(){
+  const map = new Map();
+  for (const x of boodschappen()) for (const it of x.items){
+    const o = ontleed(it.tekst), key = naamSleutel(o.naam) || norm(o.naam);
+    if (!map.has(key)) map.set(key, {key, naam:o.naam, afdeling:afdelingVan(o.naam), delen:{}, los:false, recepten:new Set()});
+    const g = map.get(key);
+    if (o.aantal == null || /snufje|beetje|handje|scheutje/.test(norm(o.naam))) g.los = true;
+    else { const u = o.eenheid || '#'; g.delen[u] = (g.delen[u] || 0) + o.aantal; }
+    g.recepten.add(x.r.titel);
+  }
+  const lijst = [...map.values()].map(g => {
+    const delen = Object.entries(g.delen).map(([u, n]) => u === 'g' && n >= 1000 ? mooi(n/1000).replace('.',',') + ' kg' : u === 'ml' && n >= 1000 ? mooi(n/1000).replace('.',',') + ' l' : mooi(n) + (u === '#' ? '' : ' ' + u));
+    return {...g, tekst: (delen.length ? delen.join(' + ') + ' ' : '') + g.naam, sleutel: 'a:' + g.key};
+  });
+  const volgorde = ['Groente & fruit','Brood & koek','Vlees & vis','Zuivel, kaas & eieren','Kruiden & specerijen','Pasta, rijst & wereld','Sauzen, olie & conserven','Bakken & ontbijt','Diepvries','Dranken','Overig'];
+  lijst.sort((a, b) => volgorde.indexOf(a.afdeling) - volgorde.indexOf(b.afdeling) || a.naam.localeCompare(b.naam, 'nl'));
+  return lijst;
 }
 /* ---------- Instellingen ---------- */
 function toonInstellingen(){

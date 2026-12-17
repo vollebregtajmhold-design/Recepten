@@ -250,7 +250,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '6.4';
+const VERSIE = '6.5';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -259,6 +259,7 @@ const SOORT_VLEES = ['Vlees','Kip','Vis','Stamppot'];            // groep Soort
 const SOORT_OVERIG = ['Voorgerecht en hapje','Toetje','Taart en cake'];   // groep Overige
 const SOORT_NAAM = {'Voorgerecht en hapje':'Voorgerechten / hapjes', 'Toetje':'Toetjes'};
 const soortNaam = sb => SOORT_NAAM[sb] || sb;
+const overigeMaaltijd = r => r.categorie === 'Overige' && !SOORT_OVERIG.includes(r.sub);   // warme maaltijd die niet bij Rijst/Pasta/AVG hoort
 const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje','Taart en cake','Voorgerecht en hapje'];                 // soort (subrubriek)
 const SOEPEN = ['erwtensoep','kerriesoep'];   // soepen horen bij Voorgerechten / hapjes
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
@@ -670,6 +671,7 @@ function toonHome(){
     <div class="uitvouw ${catOpen ? 'open' : ''}" id="catLijst">
       <div class="cat-kop">Warme maaltijden</div>
       ${WARM.map(c => rij('#cat/' + encodeURIComponent(c), c, tel(c, null), CAT_UITLEG[c])).join('')}
+      ${rij('#cat/Overige', 'Overige maaltijden', recepten.filter(overigeMaaltijd).length, 'fondue, pizza, nacho\'s…')}
       <div class="cat-kop">Soort</div>
       ${SOORT_VLEES.map(sb => rij('#soort/' + encodeURIComponent(sb), sb, tel(null, sb))).join('')}
       <div class="cat-kop">Overige</div>
@@ -831,13 +833,13 @@ function toonLijst(){
     + `<button class="chip soort snel ${alleenSnel?'aan':''}" data-snel="1">Snel (≤ 30 min)</button>`;
   const q = norm(zoekTekst).trim();
   const lijst = recepten.filter(r =>
-    (filterCat === 'Alles' || r.categorie === filterCat) &&
+    (filterCat === 'Alles' || (filterCat === 'Overige' ? overigeMaaltijd(r) : r.categorie === filterCat)) &&
     (filterSub === 'Alles' || r.sub === filterSub) &&
     (!alleenSnel || (r.tijd && r.tijd <= 30)) &&
     (!q || score(r, q) > 0));
   if (q) lijst.sort((a,b) => score(b,q) - score(a,q) || a.titel.localeCompare(b.titel,'nl'));
   const vanCat = filterCat !== 'Alles' || filterSub !== 'Alles' || alleenSnel;
-  const kop = [filterCat==='Alles'?'':filterCat, filterSub==='Alles'?'':soortNaam(filterSub), alleenSnel?'(snel)':''].filter(Boolean).join(' · ');
+  const kop = [filterCat==='Alles'?'':filterCat==='Overige'?'Overige maaltijden':filterCat, filterSub==='Alles'?'':soortNaam(filterSub), alleenSnel?'(snel)':''].filter(Boolean).join(' · ');
   $('#app').innerHTML = `
   <section class="paneel">
     <div class="paneel-kop">

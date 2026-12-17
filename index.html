@@ -250,17 +250,17 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '6.5';
+const VERSIE = '6.6';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
 const WARM = ['Rijst','Pasta','AVG'];                            // groep Warme maaltijden
 const SOORT_VLEES = ['Vlees','Kip','Vis','Stamppot'];            // groep Soort
-const SOORT_OVERIG = ['Voorgerecht en hapje','Toetje','Taart en cake'];   // groep Overige
-const SOORT_NAAM = {'Voorgerecht en hapje':'Voorgerechten / hapjes', 'Toetje':'Toetjes'};
+const SOORT_OVERIG = ['Voorgerecht en hapje','Bijgerecht','Toetje','Taart en cake'];   // groep Overige
+const SOORT_NAAM = {'Voorgerecht en hapje':'Voorgerechten / hapjes', 'Toetje':'Toetjes', 'Bijgerecht':'Bijgerechten'};
 const soortNaam = sb => SOORT_NAAM[sb] || sb;
 const overigeMaaltijd = r => r.categorie === 'Overige' && !SOORT_OVERIG.includes(r.sub);   // warme maaltijd die niet bij Rijst/Pasta/AVG hoort
-const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje','Taart en cake','Voorgerecht en hapje'];                 // soort (subrubriek)
+const SUBS = ['Vlees','Kip','Vis','Stamppot','Toetje','Taart en cake','Voorgerecht en hapje','Bijgerecht'];                 // soort (subrubriek)
 const SOEPEN = ['erwtensoep','kerriesoep'];   // soepen horen bij Voorgerechten / hapjes
 const CAT_UITLEG = {AVG:'aardappelen, vlees/vis, groente'};
 const LS_KEY = 'receptenpilot_v2';
@@ -304,6 +304,14 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'spruitjes-oven', titel:'Spruitjes uit de oven', categorie:'Overige', sub:'Bijgerecht', tijd:40, personen:4, foto:'', link:'https://www.lekkerensimpel.com/spruitjes-uit-de-oven/',
+   ingredienten:['500 g spruitjes','4 el olijfolie','2 tl tijm','1 citroen (de geraspte schil)','25 g Parmezaanse kaas','1 snufje peper en zout'],
+   stappen:['Verwarm de oven voor op 180 °C.','Leg bakpapier op een bakplaat.','Snijd het kontje van de spruitjes. Haal de buitenste blaadjes eraf en spoel ze af.','Snijd een klein kruisje of sneetje in de onderkant.','Meng de spruitjes met de olijfolie, tijm, peper en zout.','Verdeel ze over de bakplaat.','Rooster ze 25 à 30 minuten in de oven.','Rasp de Parmezaanse kaas en de citroenschil erover.'],
+   notitie:'Bron: lekkerensimpel.com. Gebruik verse, stevige spruitjes en een goed voorverwarmde oven. Extra smaak: knoflook, rode peper of rozemarijn. Een klein beetje honing erover is ook lekker.'},
+  {id:'tiramisu-les', titel:'Tiramisu (Lekker en Simpel)', categorie:'Overige', sub:'Toetje', tijd:20, personen:6, foto:'', link:'https://www.lekkerensimpel.com/tiramisu/',
+   ingredienten:['175 g lange vingers','90 ml espresso (afgekoeld)','2 tl amandelaroma','250 g mascarpone','2 eieren','100 g suiker','1 beetje cacaopoeder (om te bestuiven)'],
+   stappen:['Zet de espresso en laat hem afkoelen.','Maak een kom en de garden vetvrij: veeg ze af met keukenpapier met een beetje citroensap.','Splits de eieren. Klop het eiwit stijf in de schone kom.','Klop de eidooiers met de suiker romig.','Roer de mascarpone erdoor. Spatel daarna het eiwit er voorzichtig door.','Meng de koffie met het amandelaroma.','Doop de lange vingers kort in de koffie. Leg ze in een schaal, met de suikerkant naar boven.','Verdeel de helft van het mascarponemengsel erover.','Leg er nog een laag gedoopte lange vingers op. Verdeel de rest van het mengsel erover.','Zeef de cacao over de bovenkant.','Zet de tiramisu een paar uur in de koelkast, het liefst een nacht.'],
+   notitie:'Bron: lekkerensimpel.com. In plaats van amandelaroma kan ook marsala, amaretto, rum of cognac. Let op: er zit rauw ei in, niet geschikt voor zwangeren en kleine kinderen.'},
   {id:'kaasfondue', titel:'Kaasfondue', categorie:'Overige', sub:'', tijd:30, personen:4, foto:'',
    ingredienten:['400 g Gruyère (geraspt)','400 g Emmentaler of jonge Goudse kaas (geraspt)','1 teentje knoflook','300 ml droge witte wijn','1 el citroensap','1 el maïzena','2 el kirsch (mag je weglaten)','1 snufje nootmuskaat en peper','2 stokbroden (in blokjes)','500 g krieltjes (gekookt)','1 broccoli (roosjes, kort gekookt)','1 pot augurken en zilveruitjes','1 bakje cherrytomaatjes','200 g champignons','150 g gerookte worst of ham in blokjes (mag je weglaten)'],
    stappen:['Snijd het stokbrood een dag van tevoren in blokjes. Iets oud brood blijft beter aan je vork.','Kook de krieltjes en de broccoliroosjes. Zet alles op schaaltjes klaar.','Halveer de knoflook. Wrijf de binnenkant van de fonduepan ermee in.','Verwarm de wijn en het citroensap in de pan, tot het bijna kookt.','Doe de kaas er in kleine beetjes bij. Roer steeds in de vorm van een 8.','Roer de maïzena los in de kirsch (of in een beetje wijn). Roer dit door de kaas.','Laat het even zachtjes doorkoken tot het glad en dik is. Breng op smaak met nootmuskaat en peper.','Zet de pan op het rechaud op tafel. Houd het vuurtje laag.','Prik een stukje brood of groente aan je vork, draai het door de kaas en eet smakelijk.'],
@@ -606,7 +614,7 @@ function weekStand(){
 }
 function kiesSuggestie(behalve){
   const nu = dagNr(vandaag());
-  const vrij = r => !['Toetje','Taart en cake','Voorgerecht en hapje'].includes(r.sub) && r.categorie !== 'Soep' && r.id !== behalve && !(r.laatstGegeten && nu - dagNr(r.laatstGegeten) < 14);
+  const vrij = r => !SOORT_OVERIG.includes(r.sub) && r.categorie !== 'Soep' && r.id !== behalve && !(r.laatstGegeten && nu - dagNr(r.laatstGegeten) < 14);
   const stand = weekStand();
   // groepen die nog tekort komen, de grootste achterstand eerst
   const tekort = Object.keys(WEEKMENU).map(c => ({c, n: WEEKMENU[c] - stand[c]})).filter(x => x.n > 0)

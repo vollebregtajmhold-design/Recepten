@@ -162,6 +162,7 @@ a.week{text-decoration:none}
 .kerstboom .l6{fill:#fff3a6;animation-delay:.9s}
 @keyframes twinkel{0%,100%{opacity:.25}50%{opacity:1;filter:drop-shadow(0 0 1.5px currentColor)}}
 @media (prefers-reduced-motion: reduce){.kerstboom .lampje{animation:none;opacity:1}}
+.mini.kerstlijst{background:#b3261e;border-color:#b3261e;color:#fff;text-decoration:none}
 .item .boom{margin-right:1px}
 .kerstvink{color:#b3261e}
 .kerstvink.af .vink{background:#b3261e;border-color:#b3261e}
@@ -265,7 +266,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '6.9';
+const VERSIE = '7.1';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -320,6 +321,10 @@ function bewaarVinkjes(){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'witlofschotel-ham-kaas', titel:'Witlofschotel met ham en kaas', categorie:'AVG', sub:'Vlees', tijd:55, personen:3, foto:'', link:'https://brendakookt.nl/recepten/witlofschotel-met-ham-en-kaas/',
+   ingredienten:['500 g aardappelen','3 grote stronken witlof','6 plakken ham','6 plakken kaas','120 ml melk','1 el mosterd','3 el panko of paneermeel','1 handje geraspte kaas','7 kleine blokjes roomboter','1 snufje peper en zout'],
+   stappen:['Verwarm de oven voor op 180 °C. Vet een ovenschaal in.','Schil de aardappelen en kook ze gaar.','Halveer de witlof. Kook hem ongeveer 3 minuten voor. Laat alles goed uitlekken.','Verwarm de melk.','Stamp de aardappelen met 2/3 van de melk, de mosterd, peper en zout tot puree. Te dik? Doe de rest van de melk erbij.','Rol elke halve witlof in een plak ham en een plak kaas.','Leg de rolletjes op de bodem van de ovenschaal.','Verdeel de puree erover.','Strooi de geraspte kaas en de panko erover. Leg de blokjes boter erop.','Bak de schotel ongeveer 30 minuten in de oven.'],
+   notitie:'Bron: brendakookt.nl. De witlofrolletjes zitten verstopt onder de puree. Je kunt de schotel van tevoren maken en afgedekt in de koelkast zetten. Tip uit de reacties: op 200 °C krijg je een bruinere korst. Met gegrilde ham is het nog lekkerder.'},
   {id:'carpaccio-glaasje', titel:'Carpaccio in een glaasje (met truffelmayonaise)', categorie:'Overige', sub:'Voorgerecht en hapje', tijd:30, personen:3, kerst:true, foto:'', link:'https://www.lekkerensimpel.com/carpaccio-met-truffelmayonaise-in-een-glaasje/',
    ingredienten:['200 g carpaccio','3 el truffelmayonaise','75 g rucola','50 g Parmezaanse kaas (vlokken)','10 zongedroogde tomaatjes','3 el pijnboompitten','1 beetje olie uit de pot zongedroogde tomaten','1 snufje peper en zout'],
    stappen:['Snijd de zongedroogde tomaatjes in stukjes.','Rooster de pijnboompitten in een droge pan tot ze bruin zijn.','Snijd de rucola fijn.','Doe rucola, tomaatjes, carpaccio, pijnboompitten, Parmezaanse kaas, peper en zout in een kom.','Doe er een beetje olie van de tomaatjes bij en schep alles om.','Verdeel de salade over 2 à 3 glazen.','Doe op elk glas een lepel truffelmayonaise.','Strooi er nog wat Parmezaanse kaas of pijnboompitten over.'],
@@ -748,6 +753,61 @@ function toonWeek(){
     toonWeek(); scrollTo(0, y);
   });
 }
+
+/* ---------- Boodschappenlijst (uit het kerstmenu) ---------- */
+const GEKOCHT_KEY = 'receptenpilot_gekocht';
+function leesGekocht(){ try{ return new Set(JSON.parse(localStorage.getItem(GEKOCHT_KEY)) || []); }catch{ return new Set(); } }
+function bewaarGekocht(set){ try{ localStorage.setItem(GEKOCHT_KEY, JSON.stringify([...set])); }catch{} }
+function schaalTekst(regel, f){
+  if (f === 1) return regel;
+  const m = regel.match(/^\s*(\d+(?:[.,]\d+)?(?:\/\d+)?)(.*)$/);
+  return m ? mooi(getal(m[1]) * f) + m[2] : regel;
+}
+function boodschappen(){
+  return recepten.filter(r => r.kerst).map(r => {
+    const A = afgevinkt[r.id] || {i:new Set()};
+    const p = porties[r.id] || r.personen || 1, f = p / (r.personen || 1);
+    const items = (r.ingredienten || []).map((g, i) => ({i, tekst: schaalTekst(g, f), sleutel: r.id + ':' + i})).filter(x => !A.i.has(x.i));
+    return {r, p, items};
+  }).filter(x => x.items.length);
+}
+function toonBoodschappen(){
+  const lijst = boodschappen(), gekocht = leesGekocht();
+  const totaal = lijst.reduce((n, x) => n + x.items.length, 0);
+  const nog = lijst.reduce((n, x) => n + x.items.filter(it => !gekocht.has(it.sleutel)).length, 0);
+  $('#app').innerHTML = `
+  <button class="terug" onclick="location.hash='#kerst'">← Kerstmenu</button>
+  <section class="paneel">
+    <div class="paneel-kop"><h2>${BOOM}Boodschappenlijst</h2><span style="font-weight:800;color:var(--groen)">${totaal - nog}/${totaal}</span></div>
+    ${lijst.length ? `
+      <div class="rij" style="background:var(--wit);font-size:.92rem">Hier staan alle ingrediënten van het kerstmenu die je <b>niet</b> hebt afgevinkt. Tik in de winkel aan wat je hebt gepakt.</div>
+      ${lijst.map(x => `
+        <div class="sectie"><a href="#r/${encodeURIComponent(x.r.id)}" style="color:inherit;text-decoration:none">${esc(x.r.titel)}</a> <span class="nog" style="color:var(--grijs)">${x.p} pers</span></div>
+        <ul class="ingr">${x.items.map(it => `<li data-k="${esc(it.sleutel)}" class="${gekocht.has(it.sleutel) ? 'af' : ''}"><span class="vink">✓</span><span>${esc(it.tekst)}</span></li>`).join('')}</ul>`).join('')}
+      <div class="knoppen">
+        <button class="knop paars" id="deelLijst">Delen / kopiëren</button>
+        <button class="knop licht" id="wisGekocht">Vinkjes wissen</button>
+      </div>`
+    : `<div class="leeg" style="color:var(--grijs)">Er staat nog niets op de lijst.<br>Zet bij een recept het vinkje <b>Op het kerstmenu</b> aan.</div>`}
+  </section>`;
+  $('#app').querySelectorAll('li[data-k]').forEach(li => li.onclick = () => {
+    const k = li.dataset.k, g = leesGekocht(); g.has(k) ? g.delete(k) : g.add(k); bewaarGekocht(g);
+    const y = scrollY; toonBoodschappen(); scrollTo(0, y);
+  });
+  if ($('#wisGekocht')) $('#wisGekocht').onclick = () => { bewaarGekocht(new Set()); toonBoodschappen(); toast('Vinkjes gewist'); };
+  if ($('#deelLijst')) $('#deelLijst').onclick = async () => {
+    const g = leesGekocht();
+    const tekst = 'Boodschappenlijst kerst\n' + boodschappen().map(x => {
+      const rest = x.items.filter(it => !g.has(it.sleutel));
+      return rest.length ? '\n' + x.r.titel + ' (' + x.p + ' pers)\n' + rest.map(it => '- ' + it.tekst).join('\n') : '';
+    }).join('\n');
+    try{
+      if (navigator.share){ await navigator.share({title: 'Boodschappenlijst kerst', text: tekst}); return; }
+    }catch(e){ if (e && e.name === 'AbortError') return; }
+    try{ await navigator.clipboard.writeText(tekst); toast('Lijst gekopieerd. Plak hem in WhatsApp.'); }
+    catch{ toast('Kopiëren lukt niet'); }
+  };
+}
 /* ---------- Instellingen ---------- */
 function toonInstellingen(){
   $('#app').innerHTML = `
@@ -854,6 +914,7 @@ function render(behoud){
   if (h.startsWith('#edit/')) return toonForm(decodeURIComponent(h.slice(6)));
   if (h === '#instellingen') return toonInstellingen();
   if (h === '#week') return toonWeek();
+  if (h === '#boodschappen') return toonBoodschappen();
   if (h === '#kerst'){
     filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false; alleenKerst = true; zoekTekst = ''; $('#zoek').value = '';
     history.replaceState(null, '', '#lijst'); return render();
@@ -891,6 +952,7 @@ function toonLijst(){
   <section class="paneel">
     <div class="paneel-kop">
       <h2>${kop ? esc(kop) : 'Wat eten we vanavond?'}</h2>
+      ${alleenKerst ? '<a class="mini kerstlijst" href="#boodschappen">Boodschappenlijst</a>' : ''}
       <button class="mini" id="terugKnop">Terug</button>
       <a class="mini" href="#">Start</a>
     </div>

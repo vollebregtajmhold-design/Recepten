@@ -70,8 +70,11 @@ main{max-width:1150px;margin:0 auto;padding:16px 14px 100px}
 .item{display:flex;gap:10px;align-items:center;padding:12px;border-top:1px solid var(--rand);background:var(--groen-licht);text-decoration:none;cursor:pointer}
 .item:hover{background:var(--groen-mid)}
 .item .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .kv{flex:0 0 auto;width:24px;height:24px;border:2px solid #2f5d36;border-radius:5px;background:#fff;color:transparent;font-weight:900;font-size:.9rem;line-height:1;padding:0;cursor:pointer;display:grid;place-items:center}
-.item .kv.aan{background:#c62828;border-color:#c62828;color:#fff}
+.item .kv{flex:0 0 auto;width:34px;height:34px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;border-radius:6px}
+.item .kv:hover{background:rgba(0,0,0,.06)}
+.item .kv svg{width:24px;height:28px;margin:0}
+.item .kv:not(.aan) svg *{fill:none !important;stroke:#5b6b5e;stroke-width:1.3;stroke-linejoin:round}
+.item .kv:not(.aan) svg circle{display:none}
 .item .tijd{min-width:3.6em;text-align:right;flex:0 0 auto;font-size:.85rem;color:var(--grijs);font-weight:700}
 .item mark{background:#fff4a8;color:inherit;padding:0;border-radius:2px}
 .item-oud img,.item-oud .ph{width:58px;height:58px;border-radius:8px;object-fit:cover;flex:0 0 58px;background:var(--groen-mid);display:grid;place-items:center;font-size:1.6rem}
@@ -276,7 +279,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '8.0';
+const VERSIE = '8.2';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -1149,8 +1152,8 @@ function toonLijst(){
     </div>
     ${lijst.length ? `<div class="lijst">${lijst.map(r => `
       <a class="item" href="#r/${encodeURIComponent(r.id)}">
-        <span class="t">${r.kerst ? '<span class="boom" title="Op het kerstmenu">' + BOOM + '</span>' : ''}<b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(soortNaam(r.sub)) : ''}</span></span>
-        <button class="kv ${r.kerst ? 'aan' : ''}" data-kv="${esc(r.id)}" title="${r.kerst ? 'Van het kerstmenu halen' : 'Op het kerstmenu zetten'}" aria-label="Op het kerstmenu">✓</button>
+        <span class="t"><b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(soortNaam(r.sub)) : ''}</span></span>
+        <button class="kv ${r.kerst ? 'aan' : ''}" data-kv="${esc(r.id)}" title="${r.kerst ? 'Van het kerstmenu halen' : 'Op het kerstmenu zetten'}" aria-label="Op het kerstmenu">${BOOM}</button>
         <span class="tijd">${r.tijd ? r.tijd+' min' : ''}</span>
       </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden.</div>`}
     ${q && location.hash === '#zoek' ? `<div class="web">
@@ -1353,7 +1356,9 @@ function toonForm(id, web){
     await opslag.bewaar(nieuw);
     delete porties[nieuw.id];
     toast('Opgeslagen ✓');
-    location.hash = '#r/' + encodeURIComponent(nieuw.id);
+    // terug naar het recept zonder een extra stap in de geschiedenis (anders blijft Terug rondjes draaien)
+    const doel = '#r/' + encodeURIComponent(nieuw.id);
+    if (vorigeHash === doel) history.back(); else location.replace(doel);
   };
   // foto kiezen
   $('#fotoKies').onclick = async () => { const data = await kiesFoto(); if (data) zetFormFoto(data); };
@@ -1554,7 +1559,8 @@ $('#chips').addEventListener('click', e => {
   if (b.dataset.snel) alleenSnel = !alleenSnel;
   toonLijst();
 });
-addEventListener('hashchange', () => render());
+let vorigeHash = '';
+addEventListener('hashchange', e => { try{ vorigeHash = new URL(e.oldURL).hash; }catch{ vorigeHash = ''; } render(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock === null) {/* opnieuw aanzetten kan via knop */} });
 await opslag.start();
 render();

@@ -276,7 +276,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '7.6';
+const VERSIE = '7.7';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -321,7 +321,7 @@ try{
   const opg = JSON.parse(localStorage.getItem(VINK_KEY)) || {};
   for (const [id, v] of Object.entries(opg)){ afgevinkt[id] = {i:new Set(v.i||[]), s:new Set(v.s||[])}; if (v.p) porties[id] = v.p; }
 }catch{}
-function bewaarVinkjes(){
+function bewaarVinkjes(alleenLokaal){
   const uit = {};
   for (const id of new Set([...Object.keys(afgevinkt), ...Object.keys(porties)])){
     const A = afgevinkt[id] || {i:new Set(), s:new Set()};
@@ -330,6 +330,20 @@ function bewaarVinkjes(){
     if (A.i.size || A.s.size || p) uit[id] = {i:[...A.i], s:[...A.s], p};
   }
   try{ localStorage.setItem(VINK_KEY, JSON.stringify(uit)); }catch{}
+  if (alleenLokaal || !opslag.db || !opslag.ingelogd) return;
+  // ingrediënt-vinkjes en personen delen met de familie (samen boodschappen doen)
+  const gedeeld = {};
+  for (const [id, v] of Object.entries(uit)) if (v.i.length || v.p) gedeeld[id] = {i:v.i, p:v.p};
+  opslag.fs.setDoc(opslag.fs.doc(opslag.db,'recepten',VINKJES_ID), {titel:'_vinkjes', v:gedeeld}).catch(() => toast('Vinkje delen lukt niet'));
+}
+const VINKJES_ID = '_vinkjes';
+function zetGedeeldeVinkjes(v){
+  for (const id of new Set([...Object.keys(afgevinkt), ...Object.keys(v)])){
+    afgevinkt[id] ??= {i:new Set(), s:new Set()};
+    afgevinkt[id].i = new Set((v[id] && v[id].i) || []);
+    if (v[id] && v[id].p) porties[id] = v[id].p; else delete porties[id];
+  }
+  bewaarVinkjes(true);
 }
 
 /* ---------- Voorbeeldrecepten ---------- */
@@ -530,7 +544,8 @@ const opslag = {
           dagboek = (boek && boek.data().dagen) || {};
           const eigen = snap.docs.find(d => d.id === EIGEN_ID);
           eigenLijst = (eigen && eigen.data().items) || [];
-          recepten = snap.docs.filter(d => d.id !== DAGBOEK_ID && d.id !== EIGEN_ID).map(d => ({id:d.id, ...d.data()}));
+          const vink = snap.docs.find(d => d.id === VINKJES_ID);
+          recepten = snap.docs.filter(d => !d.id.startsWith('_')).map(d => ({id:d.id, ...d.data()}));
           // nieuwe voorbeeldrecepten toevoegen (elk recept maar 1 keer per browser)
           if (eersteKeer){
             eersteKeer = false;
@@ -545,6 +560,8 @@ const opslag = {
             for (const r of recepten.filter(r => (r.categorie === 'Soep' || (SOEPEN.includes(r.id) && r.sub !== 'Voorgerecht en hapje'))))
               await fs.setDoc(fs.doc(this.db,'recepten',r.id), {...r, categorie:'Overige', sub:'Voorgerecht en hapje'}).catch(()=>{});
           }
+          if (vink) zetGedeeldeVinkjes(vink.data().v || {});
+          else if (Object.keys(afgevinkt).length) bewaarVinkjes();   // eerste keer: eigen vinkjes delen
           sorteer(); render(true);
         }, e => { console.error(e); if (this.ingelogd) toast('Kan recepten niet laden'); });
         // familie-wachtwoord: eerst inloggen, dan pas recepten laden

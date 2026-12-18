@@ -70,7 +70,9 @@ main{max-width:1150px;margin:0 auto;padding:16px 14px 100px}
 .item{display:flex;gap:10px;align-items:center;padding:12px;border-top:1px solid var(--rand);background:var(--groen-licht);text-decoration:none;cursor:pointer}
 .item:hover{background:var(--groen-mid)}
 .item .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .tijd{flex:0 0 auto;font-size:.85rem;color:var(--grijs);font-weight:700}
+.item .kv{flex:0 0 auto;width:24px;height:24px;border:2px solid #2f5d36;border-radius:5px;background:#fff;color:transparent;font-weight:900;font-size:.9rem;line-height:1;padding:0;cursor:pointer;display:grid;place-items:center}
+.item .kv.aan{background:#c62828;border-color:#c62828;color:#fff}
+.item .tijd{min-width:3.6em;text-align:right;flex:0 0 auto;font-size:.85rem;color:var(--grijs);font-weight:700}
 .item mark{background:#fff4a8;color:inherit;padding:0;border-radius:2px}
 .item-oud img,.item-oud .ph{width:58px;height:58px;border-radius:8px;object-fit:cover;flex:0 0 58px;background:var(--groen-mid);display:grid;place-items:center;font-size:1.6rem}
 .item .t{font-weight:800;color:var(--groen);font-size:1.08rem}
@@ -274,7 +276,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '7.3';
+const VERSIE = '7.6';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -778,8 +780,20 @@ function toonWeek(){
 
 /* ---------- Boodschappenlijst (uit het kerstmenu) ---------- */
 const GEKOCHT_KEY = 'receptenpilot_gekocht';
-function leesGekocht(){ try{ return new Set(JSON.parse(localStorage.getItem(GEKOCHT_KEY)) || []); }catch{ return new Set(); } }
-function bewaarGekocht(set){ try{ localStorage.setItem(GEKOCHT_KEY, JSON.stringify([...set])); }catch{} }
+function isGekocht(g, k){ return k.split('|').every(x => g.has(x)); }
+// de vinkjes op de lijst zijn dezelfde als de vinkjes bij de ingrediënten in het recept
+function leesGekocht(){
+  const g = new Set();
+  for (const r of recepten.filter(r => r.kerst)) for (const i of (afgevinkt[r.id]?.i || [])) g.add(r.id + ':' + i);
+  return g;
+}
+function bewaarGekocht(set){
+  for (const r of recepten.filter(r => r.kerst)){
+    afgevinkt[r.id] ??= {i:new Set(), s:new Set()};
+    afgevinkt[r.id].i = new Set((r.ingredienten || []).map((_, i) => i).filter(i => set.has(r.id + ':' + i)));
+  }
+  bewaarVinkjes();
+}
 function schaalTekst(regel, f){
   if (f === 1) return regel;
   const m = regel.match(/^\s*(\d+(?:[.,]\d+)?(?:\/\d+)?)(.*)$/);
@@ -789,7 +803,7 @@ function boodschappen(){
   return recepten.filter(r => r.kerst).map(r => {
     const A = afgevinkt[r.id] || {i:new Set()};
     const p = porties[r.id] || r.personen || 1, f = p / (r.personen || 1);
-    const items = (r.ingredienten || []).map((g, i) => ({i, tekst: schaalTekst(g, f), sleutel: r.id + ':' + i})).filter(x => !A.i.has(x.i));
+    const items = (r.ingredienten || []).map((g, i) => ({i, tekst: schaalTekst(g, f), sleutel: r.id + ':' + i}));
     return {r, p, items};
   }).filter(x => x.items.length);
 }
@@ -798,8 +812,8 @@ function toonBoodschappen(){
   const lijst = boodschappen(), gekocht = leesGekocht();
   const per = modus === 'afdeling' ? samengevoegd() : null;
   const alle = per ? per : lijst.flatMap(x => x.items);
-  const totaal = alle.length, klaar = alle.filter(it => gekocht.has(it.sleutel)).length;
-  const regel = it => `<li data-k="${esc(it.sleutel)}" class="${gekocht.has(it.sleutel) ? 'af' : ''}"><span class="vink">✓</span><span>${esc(it.tekst)}${it.recepten && it.recepten.size > 1 ? `<small class="voor">voor ${[...it.recepten].map(esc).join(', ')}</small>` : ''}</span></li>`;
+  const totaal = alle.length, klaar = alle.filter(it => isGekocht(gekocht, it.sleutel)).length;
+  const regel = it => `<li data-k="${esc(it.sleutel)}" class="${isGekocht(gekocht, it.sleutel) ? 'af' : ''}"><span class="vink">✓</span><span>${esc(it.tekst)}${it.recepten && it.recepten.size > 1 ? `<small class="voor">voor ${[...it.recepten].map(esc).join(', ')}</small>` : ''}</span></li>`;
   let inhoud = '';
   if (per){
     let huidig = '';
@@ -822,7 +836,7 @@ function toonBoodschappen(){
         <button class="chip ${modus === 'recept' ? 'aan' : ''}" data-m="recept">Per recept</button>
         <button class="chip ${modus === 'afdeling' ? 'aan' : ''}" data-m="afdeling">Per afdeling</button>
       </div>
-      <div class="rij" style="background:var(--wit);font-size:.92rem">${per ? 'Gesorteerd zoals in de supermarkt. Wat vaker voorkomt, is opgeteld.' : 'Alle ingrediënten van het kerstmenu die je <b>niet</b> hebt afgevinkt.'} Tik aan wat je hebt gepakt.</div>
+      <div class="rij" style="background:var(--wit);font-size:.92rem">${per ? 'Gesorteerd zoals in de supermarkt. Wat vaker voorkomt, is opgeteld.' : 'Alle ingrediënten van het kerstmenu.'} Tik aan wat je hebt. Het vinkje komt ook in het recept.</div>
       ${inhoud}
       <div class="knoppen">
         <button class="knop paars" id="deelLijst">Delen / kopiëren</button>
@@ -864,7 +878,7 @@ function toonBoodschappen(){
   };
   $('#app').querySelectorAll('.modus .chip').forEach(b => b.onclick = () => { try{ localStorage.setItem(MODUS_KEY, b.dataset.m); }catch{} toonBoodschappen(); });
   $('#app').querySelectorAll('li[data-k]').forEach(li => li.onclick = () => {
-    const k = li.dataset.k, g = leesGekocht(); g.has(k) ? g.delete(k) : g.add(k); bewaarGekocht(g);
+    const k = li.dataset.k, g = leesGekocht(), aan = !isGekocht(g, k); k.split('|').forEach(x => aan ? g.add(x) : g.delete(x)); bewaarGekocht(g);
     const y = scrollY; toonBoodschappen(); scrollTo(0, y);
   });
   if ($('#wisGekocht')) $('#wisGekocht').onclick = () => { bewaarGekocht(new Set()); toonBoodschappen(); toast('Vinkjes gewist'); };
@@ -873,7 +887,7 @@ function toonBoodschappen(){
     let tekst = 'Boodschappenlijst kerst\n';
     if (per){
       let huidig = '';
-      for (const it of samengevoegd().filter(it => !g.has(it.sleutel))){
+      for (const it of samengevoegd().filter(it => !isGekocht(g, it.sleutel))){
         if (it.afdeling !== huidig){ huidig = it.afdeling; tekst += '\n' + huidig + '\n'; }
         tekst += '- ' + it.tekst + '\n';
       }
@@ -928,15 +942,15 @@ function samengevoegd(){
   const map = new Map();
   for (const x of boodschappen()) for (const it of x.items){
     const o = ontleed(it.tekst), key = naamSleutel(o.naam) || norm(o.naam);
-    if (!map.has(key)) map.set(key, {key, naam:o.naam, afdeling:afdelingVan(o.naam), delen:{}, los:false, recepten:new Set()});
+    if (!map.has(key)) map.set(key, {key, naam:o.naam, afdeling:afdelingVan(o.naam), delen:{}, los:false, recepten:new Set(), sleutels:[]});
     const g = map.get(key);
     if (o.aantal == null || /snufje|beetje|handje|scheutje/.test(norm(o.naam))) g.los = true;
     else { const u = o.eenheid || '#'; g.delen[u] = (g.delen[u] || 0) + o.aantal; }
-    g.recepten.add(x.r.titel);
+    g.recepten.add(x.r.titel); g.sleutels.push(it.sleutel);
   }
   const lijst = [...map.values()].map(g => {
     const delen = Object.entries(g.delen).map(([u, n]) => u === 'g' && n >= 1000 ? mooi(n/1000).replace('.',',') + ' kg' : u === 'ml' && n >= 1000 ? mooi(n/1000).replace('.',',') + ' l' : mooi(n) + (u === '#' ? '' : ' ' + u));
-    return {...g, tekst: (delen.length ? delen.join(' + ') + ' ' : '') + g.naam, sleutel: 'a:' + g.key};
+    return {...g, tekst: (delen.length ? delen.join(' + ') + ' ' : '') + g.naam, sleutel: g.sleutels.join('|')};
   });
   const volgorde = ['Groente & fruit','Brood & koek','Vlees & vis','Zuivel, kaas & eieren','Kruiden & specerijen','Pasta, rijst & wereld','Sauzen, olie & conserven','Bakken & ontbijt','Diepvries','Dranken','Overig'];
   lijst.sort((a, b) => volgorde.indexOf(a.afdeling) - volgorde.indexOf(b.afdeling) || a.naam.localeCompare(b.naam, 'nl'));
@@ -1093,6 +1107,7 @@ function toonLijst(){
     ${lijst.length ? `<div class="lijst">${lijst.map(r => `
       <a class="item" href="#r/${encodeURIComponent(r.id)}">
         <span class="t">${r.kerst ? '<span class="boom" title="Op het kerstmenu">' + BOOM + '</span>' : ''}<b>${markeer(r.titel, q)}</b> <span>· ${esc(r.categorie||'')}${r.sub ? ' · '+esc(soortNaam(r.sub)) : ''}</span></span>
+        <button class="kv ${r.kerst ? 'aan' : ''}" data-kv="${esc(r.id)}" title="${r.kerst ? 'Van het kerstmenu halen' : 'Op het kerstmenu zetten'}" aria-label="Op het kerstmenu">✓</button>
         <span class="tijd">${r.tijd ? r.tijd+' min' : ''}</span>
       </a>`).join('')}</div>` : `<div class="leeg">Geen recept gevonden.</div>`}
     ${q && location.hash === '#zoek' ? `<div class="web">
@@ -1102,6 +1117,15 @@ function toonLijst(){
       <a class="knop paars" href="https://www.google.com/search?q=${encodeURIComponent('site:rutgerbakt.nl ' + zoekTekst.trim())}" target="_blank" rel="noopener">Rutger Bakt</a>
     </div>` : ''}
   </section>`;
+  // vinkje in de lijst: op het kerstmenu zetten of eraf halen
+  $('#app').querySelectorAll('.kv[data-kv]').forEach(b => b.onclick = async e => {
+    e.preventDefault(); e.stopPropagation();
+    const r = recepten.find(x => x.id === b.dataset.kv); if (!r) return;
+    const y = scrollY;
+    try{ await opslag.bewaar({...r, kerst: !r.kerst}); }catch{ return; }
+    toast(!r.kerst ? 'Op het kerstmenu gezet' : 'Van het kerstmenu gehaald');
+    render(true); scrollTo(0, y);
+  });
   // Terug: vanuit een categorie terug naar Start met de groepen open
   $('#terugKnop').onclick = () => { catOpenBijStart = vanCat && location.hash !== '#zoek'; location.hash = ''; };
 }

@@ -276,7 +276,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '7.9';
+const VERSIE = '8.0';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -830,7 +830,9 @@ let vorigAf = null, vorigModus = '', lijstTimer = null;
 const recentAf = new Map();   // sleutel -> tijd van aanvinken
 // mobiel even weg geweest (scherm uit, andere app)? Dan lijst bijwerken
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && location.hash === '#boodschappen' && recentAf.size){ const y = scrollY; toonBoodschappen(); scrollTo(0, y); }
+  if (document.visibilityState !== 'visible') return;
+  if (location.hash === '#boodschappen' && recentAf.size){ const y = scrollY; toonBoodschappen(); scrollTo(0, y); }
+  if (location.hash.startsWith('#r/') && receptRecent.size){ const y = scrollY; toonRecept(receptVorig.id); scrollTo(0, y); }
 });
 function toonBoodschappen(){
   const modus = localStorage.getItem(MODUS_KEY) || 'recept';
@@ -1171,6 +1173,23 @@ function toonLijst(){
   $('#terugKnop').onclick = () => { catOpenBijStart = vanCat && location.hash !== '#zoek'; location.hash = ''; };
 }
 
+// ook in het recept: aangevinkte ingrediënten na 30 seconden naar onderen
+let receptVorig = {id:'', af:null}, receptTimer = null;
+const receptRecent = new Map();   // index -> tijd
+function volgordeIngr(id, r, A){
+  const nu = Date.now(), n = (r.ingredienten || []).length;
+  if (receptVorig.id !== id){ receptRecent.clear(); receptVorig = {id, af:null}; }
+  if (receptVorig.af) for (const i of A.i) if (!receptVorig.af.has(i)) receptRecent.set(i, nu);
+  for (const [i, t] of receptRecent) if (!A.i.has(i) || nu - t >= WACHT_MS) receptRecent.delete(i);
+  receptVorig.af = new Set(A.i);
+  clearTimeout(receptTimer);
+  if (receptRecent.size){
+    const wacht = Math.min(...receptRecent.values()) + WACHT_MS - nu + 50;
+    receptTimer = setTimeout(() => { if (location.hash === '#r/' + encodeURIComponent(id) || location.hash === '#r/' + id){ const y = scrollY; toonRecept(id); scrollTo(0, y); } }, Math.max(50, wacht));
+  }
+  const onder = i => A.i.has(i) && !receptRecent.has(i) ? 1 : 0;
+  return [...Array(n).keys()].sort((a, b) => onder(a) - onder(b) || a - b);
+}
 function toonRecept(id){
   const r = recepten.find(x => x.id === id);
   if (!r){ $('#app').innerHTML = `<button class="terug" onclick="location.hash=''">← Start</button><div class="paneel"><div class="leeg">Recept niet gevonden.</div></div>`; return; }
@@ -1195,8 +1214,8 @@ function toonRecept(id){
         <div class="pers"><button data-p="-1">−</button> <span>${porties[id]}</span> <button data-p="1">+</button> pers</div>
       </div>
       <div class="sectie">Ingrediënten${A.i.size ? `<span class="nog">nog nodig: ${(r.ingredienten||[]).length - A.i.size}</span>` : ''}</div>
-      <ul class="ingr">${(r.ingredienten||[]).map((g,i) => `
-        <li data-i="${i}" class="${A.i.has(i)?'af':''}"><span class="vink">✓</span><span>${schaal(g,f)}</span></li>`).join('')}
+      <ul class="ingr">${volgordeIngr(id, r, A).map(i => `
+        <li data-i="${i}" class="${A.i.has(i)?'af':''}"><span class="vink">✓</span><span>${schaal(r.ingredienten[i],f)}</span></li>`).join('')}
       </ul>
       ${r.notitie ? `<div class="notitie"><b>Tip:</b> ${esc(r.notitie)}</div>` : ''}
       ${r.link ? `<div class="knoppen"><a class="knop paars" href="${esc(r.link)}" target="_blank" rel="noopener">Bekijk origineel recept</a></div>` : ''}

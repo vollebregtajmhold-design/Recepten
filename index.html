@@ -276,7 +276,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '7.7';
+const VERSIE = '7.8';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -824,25 +824,45 @@ function boodschappen(){
     return {r, p, items};
   }).filter(x => x.items.length);
 }
+// aangevinkte regels gaan na 30 seconden naar onderen (niet meteen, dan verspringt de lijst niet)
+const WACHT_MS = 30000;
+let vorigAf = null, vorigModus = '', lijstTimer = null;
+const recentAf = new Map();   // sleutel -> tijd van aanvinken
 function toonBoodschappen(){
   const modus = localStorage.getItem(MODUS_KEY) || 'recept';
   const lijst = boodschappen(), gekocht = leesGekocht();
   const per = modus === 'afdeling' ? samengevoegd() : null;
   const alle = per ? per : lijst.flatMap(x => x.items);
+  // welke regels zijn net aangevinkt?
+  const nu = Date.now();
+  const afNu = new Set([...alle.filter(it => isGekocht(gekocht, it.sleutel)).map(it => it.sleutel), ...eigenLijst.filter(i => i.af).map(i => 'e:' + i.id)]);
+  if (vorigAf && vorigModus === modus) for (const k of afNu) if (!vorigAf.has(k)) recentAf.set(k, nu);
+  for (const [k, t] of recentAf) if (!afNu.has(k) || nu - t >= WACHT_MS) recentAf.delete(k);
+  vorigAf = afNu; vorigModus = modus;
+  const onder = k => afNu.has(k) && !recentAf.has(k) ? 1 : 0;
+  const sorteerAf = (arr, key) => arr.map((x, n) => [x, n]).sort((a, b) => onder(key(a[0])) - onder(key(b[0])) || a[1] - b[1]).map(a => a[0]);
+  clearTimeout(lijstTimer);
+  if (recentAf.size){
+    const eerst = Math.min(...recentAf.values()) + WACHT_MS - nu + 50;
+    lijstTimer = setTimeout(() => {
+      if (location.hash !== '#boodschappen') return;
+      const actief = document.activeElement && document.activeElement.id === 'eigenTekst';
+      const y = scrollY; toonBoodschappen(); scrollTo(0, y);
+      if (actief) $('#eigenTekst').focus();
+    }, Math.max(50, eerst));
+  }
   const totaal = alle.length, klaar = alle.filter(it => isGekocht(gekocht, it.sleutel)).length;
   const regel = it => `<li data-k="${esc(it.sleutel)}" class="${isGekocht(gekocht, it.sleutel) ? 'af' : ''}"><span class="vink">✓</span><span>${esc(it.tekst)}${it.recepten && it.recepten.size > 1 ? `<small class="voor">voor ${[...it.recepten].map(esc).join(', ')}</small>` : ''}</span></li>`;
   let inhoud = '';
   if (per){
-    let huidig = '';
-    for (const it of per){
-      if (it.afdeling !== huidig){ if (huidig) inhoud += '</ul>'; huidig = it.afdeling; inhoud += `<div class="sectie">${esc(huidig)}</div><ul class="ingr">`; }
-      inhoud += regel(it);
-    }
-    if (huidig) inhoud += '</ul>';
+    const groepen = new Map();
+    for (const it of per){ if (!groepen.has(it.afdeling)) groepen.set(it.afdeling, []); groepen.get(it.afdeling).push(it); }
+    for (const [afd, items] of groepen)
+      inhoud += `<div class="sectie">${esc(afd)}</div><ul class="ingr">${sorteerAf(items, it => it.sleutel).map(regel).join('')}</ul>`;
   } else {
     inhoud = lijst.map(x => `
       <div class="sectie"><a href="#r/${encodeURIComponent(x.r.id)}" style="color:inherit;text-decoration:none">${esc(x.r.titel)}</a> <span class="nog" style="color:var(--grijs)">${x.p} pers</span></div>
-      <ul class="ingr">${x.items.map(regel).join('')}</ul>`).join('');
+      <ul class="ingr">${sorteerAf(x.items, it => it.sleutel).map(regel).join('')}</ul>`).join('');
   }
   $('#app').innerHTML = `
   <button class="terug" onclick="location.hash='#kerst'">← Kerstmenu</button>
@@ -867,7 +887,7 @@ function toonBoodschappen(){
       <input id="eigenTekst" type="text" placeholder="Bijv. 2 pakken melk" autocomplete="off" enterkeyhint="done" value="${esc(eigenConcept)}">
       <button class="knop paars" type="submit">Erbij</button>
     </form>
-    ${eigenLijst.length ? `<ul class="ingr eigen">${eigenLijst.map(i => `<li data-e="${esc(i.id)}" class="${i.af ? 'af' : ''}"><span class="vink">✓</span><span style="flex:1">${esc(i.tekst)}</span><button class="weg" data-w="${esc(i.id)}" aria-label="Weghalen">×</button></li>`).join('')}</ul>
+    ${eigenLijst.length ? `<ul class="ingr eigen">${sorteerAf(eigenLijst, i => 'e:' + i.id).map(i => `<li data-e="${esc(i.id)}" class="${i.af ? 'af' : ''}"><span class="vink">✓</span><span style="flex:1">${esc(i.tekst)}</span><button class="weg" data-w="${esc(i.id)}" aria-label="Weghalen">×</button></li>`).join('')}</ul>
       ${eigenLijst.some(i => i.af) ? `<div class="knoppen"><button class="knop licht" id="eigenOpruimen">Afgevinkte weghalen</button></div>` : ''}`
     : `<div class="leeg" style="color:var(--grijs)">Typ hierboven wat je nog meer nodig hebt.</div>`}
   </section>`;

@@ -101,7 +101,7 @@ a.knop{text-decoration:none;display:inline-block}
 .extern-rij{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .extern-rij .tegel{font-size:.95rem;padding:8px 4px;min-height:54px}
 .tegel.extern{background:#f1eaf5;border:2px dashed #9b78ad;color:var(--paars)}
-.tegels{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 0 14px}
+.tegels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 0 14px}
 .tegel{display:flex;align-items:center;justify-content:center;gap:6px;min-height:58px;padding:10px;border-radius:14px;
   border:2px solid var(--groen-mid);background:var(--groen-licht);color:#4f6b55;font-weight:800;font-size:1.05rem;
   text-decoration:none;cursor:pointer;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.06)}
@@ -110,6 +110,36 @@ a.knop{text-decoration:none;display:inline-block}
 .tegel.hoofd{background:var(--groen);border-color:var(--groen);color:#fff;box-shadow:0 2px 6px rgba(46,107,58,.35)}
 .tegel.aan{background:var(--paars);border-color:var(--paars);color:#fff}
 .tegel.breed{grid-column:1 / -1}
+.tegel.lijstje,.tegel.kersttegel{font-size:.9rem;padding:8px 4px;gap:4px;min-width:0;text-align:center;line-height:1.15}
+.tegel.kersttegel{background:#fdecea;border-color:#c62828;color:#b3261e;text-decoration:none}
+.tegel.kersttegel svg{width:16px;height:20px;flex:0 0 auto;margin:0}
+.tegel.lijstje{background:#e3f0fb;border-color:#5b9bd5;color:#1d4f80;text-decoration:none}
+/* Boodschappenlijstje: lichtblauw */
+.eigen-paneel .teller{font-weight:800;color:var(--groen)}
+.blauw{background:#e8f2fc !important}
+.blauw .paneel-kop{background:#cfe3f7}
+.blauw .paneel-kop h2,.blauw .teller{color:#1d4f80}
+.blauw .eigen-in{background:#e8f2fc;border-top:0}
+.blauw .eigen-in input{border-color:#9cc3e8}
+.blauw .ingr{padding:2px 10px 6px}
+.blauw .ingr li{background:#fff;border:0;border-radius:10px;margin:6px 0;box-shadow:0 1px 2px rgba(29,79,128,.15)}
+.blauw .vink{border-radius:50%;border-color:#2b6cb0}
+.blauw li.af .vink{background:#2b6cb0}
+.blauw .leeg{background:transparent}
+.blauw .knoppen{background:transparent}
+.knop.blauwknop{background:#2b6cb0;border-color:#2b6cb0;color:#fff}
+.voltooid summary{padding:10px 14px;font-weight:800;color:#2b6cb0;cursor:pointer;list-style:none}
+.voltooid summary::before{content:'›';display:inline-block;margin-right:8px;transition:transform .15s}
+.voltooid[open] summary::before{transform:rotate(90deg)}
+.voltooid summary span{color:var(--grijs);margin-left:6px}
+.fab.blauwfab{background:#2b6cb0}
+.greep{flex:0 0 auto;color:#7a9cc0;font-weight:900;letter-spacing:-3px;padding:4px 10px 4px 6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ingr li.sleep{position:relative;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.25) !important;background:#fff;opacity:.95}
+.ingr li.sleep .greep{cursor:grabbing}
+.blauw .knop.licht{border-color:#2b6cb0;color:#2b6cb0;background:#fff}
+.blauw li.af{opacity:.6}
+.ingr.eigen li.af{text-decoration:none}
+.ingr.eigen li.af > span:nth-child(2){text-decoration:line-through}
 .pijl-klein{font-size:.7rem}
 .uitvouw{display:none;background:var(--wit);border-radius:14px;border:2px solid #8fa893;overflow:hidden;margin-bottom:16px}
 .uitvouw.open{display:block}
@@ -174,7 +204,7 @@ a.week{text-decoration:none}
 .eigen-in input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px 12px;border:2px solid var(--rand);border-radius:10px;background:#fff}
 .eigen-in .knop{flex:0 0 auto}
 .ingr.eigen li{align-items:center}
-.ingr.eigen .weg{text-decoration:none;opacity:1;border:0;background:none;color:var(--grijs);font-size:1.4rem;line-height:1;padding:0 6px;cursor:pointer}
+.ingr.eigen .weg{display:inline-block;text-decoration:none;opacity:1;border:0;background:none;color:var(--grijs);font-size:1.4rem;line-height:1;padding:0 6px;cursor:pointer}
 .mini.kerstlijst{background:#b3261e;border-color:#b3261e;color:#fff;text-decoration:none}
 .item .boom{margin-right:1px}
 .kerstvink{color:#b3261e}
@@ -279,7 +309,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '8.2';
+const VERSIE = '8.7';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -739,6 +769,8 @@ function toonHome(){
     <div class="tegels">
       <button class="tegel hoofd" id="tZoek">Zoeken</button>
       <button class="tegel ${catOpen ? 'aan' : ''}" id="tCat">Categorieën <span class="pijl-klein">${catOpen ? '▲' : '▼'}</span></button>
+      <a class="tegel kersttegel" href="#boodschappen">${BOOM}<span>Kerst-<wbr>boodschappen</span></a>
+      <a class="tegel lijstje" href="#lijstje">Boodschappenlijstje ${eigenLijst.filter(i => !i.af).length ? `<small>${eigenLijst.filter(i => !i.af).length} te doen</small>` : ''}</a>
       <div class="extern-rij">
         <a class="tegel extern" href="https://brendakookt.nl/recepten/" target="_blank" rel="noopener">Brenda Kookt</a>
         <a class="tegel extern" href="https://www.leukerecepten.nl/" target="_blank" rel="noopener">Leuke Recepten</a>
@@ -834,17 +866,99 @@ const recentAf = new Map();   // sleutel -> tijd van aanvinken
 // mobiel even weg geweest (scherm uit, andere app)? Dan lijst bijwerken
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
-  if (location.hash === '#boodschappen' && recentAf.size){ const y = scrollY; toonBoodschappen(); scrollTo(0, y); }
+  if ((location.hash === '#boodschappen' || location.hash === '#lijstje') && recentAf.size){ const y = scrollY; toonBoodschappen(); scrollTo(0, y); }
   if (location.hash.startsWith('#r/') && receptRecent.size){ const y = scrollY; toonRecept(receptVorig.id); scrollTo(0, y); }
 });
+let voltooidOpen = true, slepen = false;
+function eigenHtml(titel, los){
+  return `
+  <section class="paneel eigen-paneel ${los ? 'blauw' : ''}">
+    <div class="paneel-kop"><h2>${titel}</h2><span id="eigenTeller" class="teller"></span></div>
+    <form class="eigen-in" id="eigenForm">
+      <input id="eigenTekst" type="text" placeholder="Iets toevoegen…" autocomplete="off" enterkeyhint="enter" value="${esc(eigenConcept)}">
+      <button class="knop ${los ? 'blauwknop' : 'paars'}" type="submit">Erbij</button>
+    </form>
+    <div id="eigenItems"></div>
+    ${los ? `<div class="knoppen"><button class="knop blauwknop" id="deelEigen">Delen / kopiëren</button></div>` : ''}
+  </section>
+  ${los ? `<button class="fab blauwfab" id="eigenPlus" aria-label="Iets toevoegen">+</button>` : ''}`;
+}
+// alleen de regels opnieuw tekenen (het invoervak blijft staan, zo blijft het toetsenbord open)
+function tekenEigen(){
+  if (slepen) return;
+  const vak = $('#eigenItems'); if (!vak) return;
+  const open = eigenLijst.filter(i => !i.af);   // volgorde van de lijst (nieuw komt bovenaan, verslepen kan)
+  const klaar = eigenLijst.filter(i => i.af);
+  const regel = i => `<li data-e="${esc(i.id)}" class="${i.af ? 'af' : ''}"><span class="vink">✓</span><span style="flex:1">${esc(i.tekst)}</span>${i.af ? '' : '<span class="greep" aria-label="Verslepen" title="Vasthouden en verslepen">⋮⋮</span>'}<button class="weg" data-w="${esc(i.id)}" aria-label="Weghalen">×</button></li>`;
+  vak.innerHTML = (open.length ? `<ul class="ingr eigen">${open.map(regel).join('')}</ul>` : `<div class="leeg" style="color:var(--grijs)">${klaar.length ? 'Alles is gedaan.' : 'Nog niets op het lijstje.'}</div>`)
+    + (klaar.length ? `<details class="voltooid" ${voltooidOpen ? 'open' : ''}><summary>Voltooid <span>${klaar.length}</span></summary>
+        <ul class="ingr eigen">${klaar.map(regel).join('')}</ul>
+        <div class="knoppen"><button class="knop licht" id="eigenOpruimen">Voltooid leegmaken</button></div></details>` : '');
+  $('#eigenTeller').textContent = open.length ? open.length + ' te doen' : '';
+  const d = vak.querySelector('.voltooid'); if (d) d.ontoggle = () => { voltooidOpen = d.open; };
+  vak.querySelectorAll('li[data-e]').forEach(li => li.onclick = e => {
+    if (e.target.closest('.weg') || e.target.closest('.greep')) return;
+    const i = eigenLijst.find(x => x.id === li.dataset.e); if (!i) return;
+    i.af = !i.af; opslag.bewaarEigen(); tekenEigen();
+  });
+  vak.querySelectorAll('.weg[data-w]').forEach(b => b.onclick = () => {
+    eigenLijst = eigenLijst.filter(x => x.id !== b.dataset.w); opslag.bewaarEigen(); tekenEigen();
+  });
+  if ($('#eigenOpruimen')) $('#eigenOpruimen').onclick = () => {
+    eigenLijst = eigenLijst.filter(x => !x.af); opslag.bewaarEigen(); tekenEigen(); toast('Voltooid leeggemaakt');
+  };
+  // verslepen: houd ⋮⋮ vast en schuif de regel omhoog of omlaag
+  vak.querySelectorAll('.greep').forEach(g => g.onpointerdown = e => {
+    e.preventDefault();
+    const li = g.closest('li'), ul = li.parentNode;
+    let startY = e.clientY;
+    slepen = true; li.classList.add('sleep');
+    const beweeg = ev => {
+      ev.preventDefault();
+      if (ev.clientY < 70) scrollBy(0, -8); else if (ev.clientY > innerHeight - 70) scrollBy(0, 8);
+      const anderen = [...ul.children].filter(x => x !== li);
+      const voor = anderen.find(x => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; }) || null;
+      if (voor !== li.nextElementSibling && !(voor === null && !li.nextElementSibling)){
+        const oud = li.offsetTop; ul.insertBefore(li, voor); startY += li.offsetTop - oud;
+      }
+      li.style.transform = `translateY(${ev.clientY - startY}px)`;
+    };
+    // luisteren op het hele venster: de regel verhuist in de lijst, dan zou hij de vinger kwijtraken
+    addEventListener('pointermove', beweeg, {passive:false});
+    addEventListener('pointerup', klaar); addEventListener('pointercancel', klaar);
+    function klaar(){
+      removeEventListener('pointermove', beweeg); removeEventListener('pointerup', klaar); removeEventListener('pointercancel', klaar);
+      li.style.transform = ''; li.classList.remove('sleep'); slepen = false;
+      const volgorde = [...ul.children].map(x => eigenLijst.find(i => i.id === x.dataset.e)).filter(Boolean);
+      eigenLijst = [...volgorde, ...eigenLijst.filter(i => !volgorde.includes(i))];
+      opslag.bewaarEigen(); tekenEigen();
+    }
+  });
+}
+function koppelEigen(){
+  const inp = $('#eigenTekst'); if (!inp) return;
+  inp.oninput = () => { eigenConcept = inp.value; };
+  $('#eigenForm').onsubmit = e => {
+    e.preventDefault();
+    const t = inp.value.trim(); if (!t) return;
+    eigenLijst.unshift({id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), tekst: t, af: false});
+    eigenConcept = ''; inp.value = ''; inp.focus();
+    opslag.bewaarEigen(); tekenEigen();
+  };
+  if ($('#eigenPlus')) $('#eigenPlus').onclick = () => { inp.focus(); inp.scrollIntoView({block:'center', behavior:'smooth'}); };
+  tekenEigen();
+}
 function toonBoodschappen(){
+  if (slepen) return;   // niet opnieuw tekenen tijdens het verslepen
+  // typ je net iets in het lijstje? Dan alleen de regels bijwerken, anders gaat het toetsenbord dicht
+  if (document.activeElement && document.activeElement.id === 'eigenTekst' && $('#eigenItems')){ tekenEigen(); return; }
   const modus = localStorage.getItem(MODUS_KEY) || 'recept';
   const lijst = boodschappen(), gekocht = leesGekocht();
   const per = modus === 'afdeling' ? samengevoegd() : null;
   const alle = per ? per : lijst.flatMap(x => x.items);
   // welke regels zijn net aangevinkt?
   const nu = Date.now();
-  const afNu = new Set([...alle.filter(it => isGekocht(gekocht, it.sleutel)).map(it => it.sleutel), ...eigenLijst.filter(i => i.af).map(i => 'e:' + i.id)]);
+  const afNu = new Set([...alle.filter(it => isGekocht(gekocht, it.sleutel)).map(it => it.sleutel)]);
   if (vorigAf && vorigModus === modus) for (const k of afNu) if (!vorigAf.has(k)) recentAf.set(k, nu);
   for (const [k, t] of recentAf) if (!afNu.has(k) || nu - t >= WACHT_MS) recentAf.delete(k);
   vorigAf = afNu; vorigModus = modus;
@@ -854,7 +968,7 @@ function toonBoodschappen(){
   if (recentAf.size){
     const eerst = Math.min(...recentAf.values()) + WACHT_MS - nu + 50;
     lijstTimer = setTimeout(() => {
-      if (location.hash !== '#boodschappen') return;
+      if (location.hash !== '#boodschappen' && location.hash !== '#lijstje') return;
       const actief = document.activeElement && document.activeElement.id === 'eigenTekst';
       const y = scrollY; toonBoodschappen(); scrollTo(0, y);
       if (actief) $('#eigenTekst').focus();
@@ -873,8 +987,10 @@ function toonBoodschappen(){
       <div class="sectie"><a href="#r/${encodeURIComponent(x.r.id)}" style="color:inherit;text-decoration:none">${esc(x.r.titel)}</a> <span class="nog" style="color:var(--grijs)">${x.p} pers</span></div>
       <ul class="ingr">${sorteerAf(x.items, it => it.sleutel).map(regel).join('')}</ul>`).join('');
   }
-  $('#app').innerHTML = `
-  <button class="terug" onclick="location.hash='#kerst'">← Kerstmenu</button>
+  const alleenEigen = location.hash === '#lijstje';
+  $('#app').innerHTML = alleenEigen ? `
+  <button class="terug" onclick="location.hash=''">← Start</button>` + eigenHtml('Boodschappenlijstje', true) : `
+  <button class="terug" id="terugLijst">← Terug</button>
   <section class="paneel">
     <div class="paneel-kop"><h2>${BOOM}Boodschappenlijst</h2><span style="font-weight:800;color:var(--groen)">${klaar}/${totaal}</span></div>
     ${lijst.length ? `
@@ -890,44 +1006,21 @@ function toonBoodschappen(){
       </div>`
     : `<div class="leeg" style="color:var(--grijs)">Er staan nog geen recepten op de lijst.<br>Zet bij een recept het vinkje <b>Op het kerstmenu</b> aan.</div>`}
   </section>
-  <section class="paneel">
-    <div class="paneel-kop"><h2>Eigen boodschappen</h2><span style="font-weight:800;color:var(--groen)">${eigenLijst.filter(i => i.af).length}/${eigenLijst.length}</span></div>
-    <form class="eigen-in" id="eigenForm">
-      <input id="eigenTekst" type="text" placeholder="Bijv. 2 pakken melk" autocomplete="off" enterkeyhint="done" value="${esc(eigenConcept)}">
-      <button class="knop paars" type="submit">Erbij</button>
-    </form>
-    ${eigenLijst.length ? `<ul class="ingr eigen">${sorteerAf(eigenLijst, i => 'e:' + i.id).map(i => `<li data-e="${esc(i.id)}" class="${i.af ? 'af' : ''}"><span class="vink">✓</span><span style="flex:1">${esc(i.tekst)}</span><button class="weg" data-w="${esc(i.id)}" aria-label="Weghalen">×</button></li>`).join('')}</ul>
-      ${eigenLijst.some(i => i.af) ? `<div class="knoppen"><button class="knop licht" id="eigenOpruimen">Afgevinkte weghalen</button></div>` : ''}`
-    : `<div class="leeg" style="color:var(--grijs)">Typ hierboven wat je nog meer nodig hebt.</div>`}
-  </section>`;
-  const inp = $('#eigenTekst');
-  inp.oninput = () => { eigenConcept = inp.value; };
-  $('#eigenForm').onsubmit = e => {
-    e.preventDefault();
-    const t = inp.value.trim(); if (!t) return;
-    eigenLijst.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), tekst: t, af: false});
-    eigenConcept = ''; opslag.bewaarEigen();
-    const y = scrollY; toonBoodschappen(); scrollTo(0, y); $('#eigenTekst').focus();
-  };
-  $('#app').querySelectorAll('li[data-e]').forEach(li => li.onclick = e => {
-    if (e.target.closest('.weg')) return;
-    const i = eigenLijst.find(x => x.id === li.dataset.e); if (!i) return;
-    i.af = !i.af; opslag.bewaarEigen();
-    const y = scrollY; toonBoodschappen(); scrollTo(0, y);
-  });
-  $('#app').querySelectorAll('.weg[data-w]').forEach(b => b.onclick = () => {
-    eigenLijst = eigenLijst.filter(x => x.id !== b.dataset.w); opslag.bewaarEigen();
-    const y = scrollY; toonBoodschappen(); scrollTo(0, y);
-  });
-  if ($('#eigenOpruimen')) $('#eigenOpruimen').onclick = () => {
-    eigenLijst = eigenLijst.filter(x => !x.af); opslag.bewaarEigen(); toonBoodschappen(); toast('Afgevinkte weggehaald');
-  };
+` + eigenHtml('Boodschappenlijstje', false);
+  koppelEigen();
+  if ($('#terugLijst')) $('#terugLijst').onclick = () => { if ((vorigeHash === '#kerst' || vorigeHash === '') && history.length > 1) history.back(); else location.hash = '#kerst'; };
   $('#app').querySelectorAll('.modus .chip').forEach(b => b.onclick = () => { try{ localStorage.setItem(MODUS_KEY, b.dataset.m); }catch{} toonBoodschappen(); });
   $('#app').querySelectorAll('li[data-k]').forEach(li => li.onclick = () => {
     const k = li.dataset.k, g = leesGekocht(), aan = !isGekocht(g, k); k.split('|').forEach(x => aan ? g.add(x) : g.delete(x)); bewaarGekocht(g);
     const y = scrollY; toonBoodschappen(); scrollTo(0, y);
   });
   if ($('#wisGekocht')) $('#wisGekocht').onclick = () => { bewaarGekocht(new Set()); toonBoodschappen(); toast('Vinkjes gewist'); };
+  if ($('#deelEigen')) $('#deelEigen').onclick = async () => {
+    const tekst = 'Boodschappenlijstje\n' + eigenLijst.filter(i => !i.af).map(i => '- ' + i.tekst).join('\n');
+    try{ if (navigator.share){ await navigator.share({title: 'Boodschappenlijstje', text: tekst}); return; } }
+    catch(e){ if (e && e.name === 'AbortError') return; }
+    try{ await navigator.clipboard.writeText(tekst); toast('Lijstje gekopieerd'); }catch{ toast('Kopiëren lukt niet'); }
+  };
   if ($('#deelLijst')) $('#deelLijst').onclick = async () => {
     const g = leesGekocht();
     let tekst = 'Boodschappenlijst kerst\n';
@@ -944,7 +1037,7 @@ function toonBoodschappen(){
       }).join('\n');
     }
     const eigenRest = eigenLijst.filter(i => !i.af);
-    if (eigenRest.length) tekst += '\n\nEigen boodschappen\n' + eigenRest.map(i => '- ' + i.tekst).join('\n');
+    if (eigenRest.length) tekst += '\n\nBoodschappenlijstje\n' + eigenRest.map(i => '- ' + i.tekst).join('\n');
     try{ if (navigator.share){ await navigator.share({title: 'Boodschappenlijst kerst', text: tekst}); return; } }
     catch(e){ if (e && e.name === 'AbortError') return; }
     try{ await navigator.clipboard.writeText(tekst); toast('Lijst gekopieerd. Plak hem in WhatsApp.'); }
@@ -1108,7 +1201,7 @@ function render(behoud){
   if (h.startsWith('#edit/')) return toonForm(decodeURIComponent(h.slice(6)));
   if (h === '#instellingen') return toonInstellingen();
   if (h === '#week') return toonWeek();
-  if (h === '#boodschappen') return toonBoodschappen();
+  if (h === '#boodschappen' || h === '#lijstje') return toonBoodschappen();
   if (h === '#kerst'){
     filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false; alleenKerst = true; zoekTekst = ''; $('#zoek').value = '';
     history.replaceState(null, '', '#lijst'); return render();

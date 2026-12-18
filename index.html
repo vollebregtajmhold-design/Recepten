@@ -276,7 +276,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '7.8';
+const VERSIE = '7.9';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -828,6 +828,10 @@ function boodschappen(){
 const WACHT_MS = 30000;
 let vorigAf = null, vorigModus = '', lijstTimer = null;
 const recentAf = new Map();   // sleutel -> tijd van aanvinken
+// mobiel even weg geweest (scherm uit, andere app)? Dan lijst bijwerken
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && location.hash === '#boodschappen' && recentAf.size){ const y = scrollY; toonBoodschappen(); scrollTo(0, y); }
+});
 function toonBoodschappen(){
   const modus = localStorage.getItem(MODUS_KEY) || 'recept';
   const lijst = boodschappen(), gekocht = leesGekocht();

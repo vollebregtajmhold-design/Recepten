@@ -309,7 +309,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '8.8';
+const VERSIE = '8.9';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -774,7 +774,7 @@ function toonHome(){
       <button class="tegel hoofd" id="tZoek">Zoeken</button>
       <button class="tegel ${catOpen ? 'aan' : ''}" id="tCat">Categorieën <span class="pijl-klein">${catOpen ? '▲' : '▼'}</span></button>
       <a class="tegel kersttegel" href="#boodschappen">${BOOM}<span>Kerst-<wbr>boodschappen</span></a>
-      <a class="tegel lijstje" href="#lijstje">Boodschappenlijstje ${eigenLijst.filter(i => !i.af).length ? `<small>${eigenLijst.filter(i => !i.af).length} te doen</small>` : ''}</a>
+      <a class="tegel lijstje" href="#lijstje">Boodschappenlijstje${eigenLijst.filter(i => !i.af).length ? ` (${eigenLijst.filter(i => !i.af).length})` : ''}</a>
       <div class="extern-rij">
         <a class="tegel extern" href="https://brendakookt.nl/recepten/" target="_blank" rel="noopener">Brenda Kookt</a>
         <a class="tegel extern" href="https://www.leukerecepten.nl/" target="_blank" rel="noopener">Leuke Recepten</a>

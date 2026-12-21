@@ -309,7 +309,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '8.7';
+const VERSIE = '8.8';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -381,6 +381,10 @@ function zetGedeeldeVinkjes(v){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'groentetaart-broccoli-wortel', titel:'Groentetaart met broccoli en wortel', categorie:'Overige', sub:'', tijd:65, personen:4, foto:'', link:'https://brendakookt.nl/recepten/groentetaart-met-broccoli-en-wortel/',
+   ingredienten:['1 broccoli (in roosjes)','150 g wortel (in blokjes)','1 paprika (in blokjes)','125 g champignons (in plakjes)','1 teentje knoflook (geperst)','1 tl oregano','1 rol hartig taartdeeg','100 g oude kaas (geraspt)','6 eieren','2 el melk','snufje cajunkruiden','olijfolie','zout en peper'],
+   stappen:['Zet de oven aan op 200 °C. Vet een springvorm van 22 cm in met een beetje olie.','Kook de broccoli en de wortel ongeveer 8 minuten. Giet ze af en laat ze goed uitlekken.','Bak de champignons, paprika en knoflook een paar minuten in wat olie. Doe er zout, peper en oregano bij.','Leg het taartdeeg in de vorm, op de bodem en tegen de rand.','Klop de eieren los met de melk. Doe er zout en cajunkruiden bij en roer de kaas erdoor.','Schep alle groenten door het eimengsel en giet het in de vorm.','Bak de taart ongeveer 30 minuten, tot de vulling stevig is en de rand goudbruin.'],
+   notitie:'Vegetarisch. Lekker met een frisse salade. Je kunt ook wat restjes groente erbij doen.'},
   {id:'witlofschotel-ham-kaas', titel:'Witlofschotel met ham en kaas', categorie:'AVG', sub:'Vlees', tijd:55, personen:3, foto:'', link:'https://brendakookt.nl/recepten/witlofschotel-met-ham-en-kaas/',
    ingredienten:['500 g aardappelen','3 grote stronken witlof','6 plakken ham','6 plakken kaas','120 ml melk','1 el mosterd','3 el panko of paneermeel','1 handje geraspte kaas','7 kleine blokjes roomboter','1 snufje peper en zout'],
    stappen:['Verwarm de oven voor op 180 °C. Vet een ovenschaal in.','Schil de aardappelen en kook ze gaar.','Halveer de witlof. Kook hem ongeveer 3 minuten voor. Laat alles goed uitlekken.','Verwarm de melk.','Stamp de aardappelen met 2/3 van de melk, de mosterd, peper en zout tot puree. Te dik? Doe de rest van de melk erbij.','Rol elke halve witlof in een plak ham en een plak kaas.','Leg de rolletjes op de bodem van de ovenschaal.','Verdeel de puree erover.','Strooi de geraspte kaas en de panko erover. Leg de blokjes boter erop.','Bak de schotel ongeveer 30 minuten in de oven.'],

@@ -309,7 +309,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '9.0';
+const VERSIE = '9.1';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -381,6 +381,10 @@ function zetGedeeldeVinkjes(v){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'bitterkoekjespudding', titel:'Bitterkoekjespudding', categorie:'Overige', sub:'Toetje', tijd:30, personen:4, foto:'', link:'https://www.ah.nl/allerhande/recept/R-R1185012/bitterkoekjespudding',
+   ingredienten:['6 blaadjes gelatine','1 vanillestokje','300 ml volle melk','40 g kristalsuiker','50 ml amaretto','400 ml slagroom','250 g bitterkoekjes'],
+   stappen:['Leg de gelatine 5 minuten in koud water. Snijd het vanillestokje open en schraap het merg eruit.','Breng de melk met de suiker en het vanillemerg aan de kook. Laat 3 minuten zacht koken en daarna 5 minuten afkoelen.','Zet de pan in een bak met koud water. Knijp de gelatine uit en roer hem met de amaretto door de melk tot hij is opgelost.','Laat het in ongeveer 30 minuten afkoelen tot kamertemperatuur. Roer af en toe. Zet de pan daarna 15 minuten in de koelkast, tot het iets dikker wordt.','Klop de slagroom stijf. Verkruimel de bitterkoekjes.','Schep het melkmengsel en 2/3 van de bitterkoekjes voorzichtig door de slagroom.','Spoel een puddingvorm van 1 liter om met koud water (niet afdrogen). Schep het mengsel erin, dek af en zet minstens 5 uur in de koelkast.','Keer de pudding om op een schaal en strooi de rest van de bitterkoekjes erover.'],
+   notitie:'Klassieke Hollandse pudding. Maak hem een dag van tevoren. Zonder alcohol: laat de amaretto weg of neem een paar druppels amandelaroma. Lekker met wat warme kersen of abrikozen erbij.'},
   {id:'chipolatapudding', titel:'Ouderwetse chipolatapudding', categorie:'Overige', sub:'Toetje', tijd:45, personen:6, foto:'', link:'https://noorderland.nl/artikel/713447/deze-ouderwetse-chipolatapudding-was-vroeger-het-pronkstuk-van-menig-kerstdiner',
    ingredienten:['75 g bitterkoekjes','60 g kristalsuiker','60 g amarenakersen (uitgelekt)','40 g gedroogde abrikozen','35 g donkere rozijnen','10 g maizena','7,5 g gelatine (ca. 4 blaadjes)','300 ml slagroom','275 ml volle melk','75 ml kersenlikeur (of kersensap)','2 eidooiers','1 tl vanille-extract'],
    stappen:['Begin een paar uur van tevoren. Snijd de abrikozen klein. Doe ze met de rozijnen in een kommetje met de helft van de likeur. Laat dit een paar uur staan.','Snijd de kersen en de bitterkoekjes in kleine stukjes. Leg de gelatine in koud water.','Doe 225 ml melk met de vanille in een pan en breng aan de kook. Klop de rest van de melk (50 ml) met de suiker, maizena en eidooiers glad.','Giet de hete melk beetje bij beetje bij het eimengsel. Doe alles terug in de pan. Blijf roeren tot het dik wordt en laat het 1 à 2 minuten zacht doorkoken.','Haal de pan van het vuur. Knijp de gelatine uit en roer hem erdoor. Doe de rest van de likeur en het geweekte fruit erbij. Laat afkoelen tot kamertemperatuur, maar niet stijf worden.','Klop de koude slagroom luchtig. Schep de room in twee keer voorzichtig door de pudding. Schep daarna de kersen en bitterkoekjes erdoor.','Spoel 6 puddingvormpjes (175–200 ml) om met koud water. Vul ze, dek af en zet ze minstens 4 uur in de koelkast, liefst een nacht.','Houd de vormpjes even in warm water en keer ze om op een bordje.'],

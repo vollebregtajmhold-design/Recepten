@@ -309,7 +309,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '8.9';
+const VERSIE = '9.0';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -381,6 +381,10 @@ function zetGedeeldeVinkjes(v){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'chipolatapudding', titel:'Ouderwetse chipolatapudding', categorie:'Overige', sub:'Toetje', tijd:45, personen:6, foto:'', link:'https://noorderland.nl/artikel/713447/deze-ouderwetse-chipolatapudding-was-vroeger-het-pronkstuk-van-menig-kerstdiner',
+   ingredienten:['75 g bitterkoekjes','60 g kristalsuiker','60 g amarenakersen (uitgelekt)','40 g gedroogde abrikozen','35 g donkere rozijnen','10 g maizena','7,5 g gelatine (ca. 4 blaadjes)','300 ml slagroom','275 ml volle melk','75 ml kersenlikeur (of kersensap)','2 eidooiers','1 tl vanille-extract'],
+   stappen:['Begin een paar uur van tevoren. Snijd de abrikozen klein. Doe ze met de rozijnen in een kommetje met de helft van de likeur. Laat dit een paar uur staan.','Snijd de kersen en de bitterkoekjes in kleine stukjes. Leg de gelatine in koud water.','Doe 225 ml melk met de vanille in een pan en breng aan de kook. Klop de rest van de melk (50 ml) met de suiker, maizena en eidooiers glad.','Giet de hete melk beetje bij beetje bij het eimengsel. Doe alles terug in de pan. Blijf roeren tot het dik wordt en laat het 1 à 2 minuten zacht doorkoken.','Haal de pan van het vuur. Knijp de gelatine uit en roer hem erdoor. Doe de rest van de likeur en het geweekte fruit erbij. Laat afkoelen tot kamertemperatuur, maar niet stijf worden.','Klop de koude slagroom luchtig. Schep de room in twee keer voorzichtig door de pudding. Schep daarna de kersen en bitterkoekjes erdoor.','Spoel 6 puddingvormpjes (175–200 ml) om met koud water. Vul ze, dek af en zet ze minstens 4 uur in de koelkast, liefst een nacht.','Houd de vormpjes even in warm water en keer ze om op een bordje.'],
+   notitie:'Maak de pudding een dag van tevoren, dan is hij mooi stevig. Zonder alcohol: neem kersensap in plaats van likeur. Je kunt ook één grote puddingvorm van ruim 1 liter gebruiken.'},
   {id:'groentetaart-broccoli-wortel', titel:'Groentetaart met broccoli en wortel', categorie:'Overige', sub:'', tijd:65, personen:4, foto:'', link:'https://brendakookt.nl/recepten/groentetaart-met-broccoli-en-wortel/',
    ingredienten:['1 broccoli (in roosjes)','150 g wortel (in blokjes)','1 paprika (in blokjes)','125 g champignons (in plakjes)','1 teentje knoflook (geperst)','1 tl oregano','1 rol hartig taartdeeg','100 g oude kaas (geraspt)','6 eieren','2 el melk','snufje cajunkruiden','olijfolie','zout en peper'],
    stappen:['Zet de oven aan op 200 °C. Vet een springvorm van 22 cm in met een beetje olie.','Kook de broccoli en de wortel ongeveer 8 minuten. Giet ze af en laat ze goed uitlekken.','Bak de champignons, paprika en knoflook een paar minuten in wat olie. Doe er zout, peper en oregano bij.','Leg het taartdeeg in de vorm, op de bodem en tegen de rand.','Klop de eieren los met de melk. Doe er zout en cajunkruiden bij en roer de kaas erdoor.','Schep alle groenten door het eimengsel en giet het in de vorm.','Bak de taart ongeveer 30 minuten, tot de vulling stevig is en de rand goudbruin.'],
@@ -1053,12 +1057,12 @@ const MODUS_KEY = 'receptenpilot_lijstmodus';
 const AFDELINGEN = [
   ['Groente & fruit', /aardappelpuree/],
   ['Diepvries', /diepvries|bladerdeeg|kroket/],
-  ['Dranken', /wijn|amaretto|kirsch|cognac|marsala|espresso|koffie|appelsap|\brum\b/],
+  ['Dranken', /likeur|wijn|amaretto|kirsch|cognac|marsala|espresso|koffie|appelsap|\brum\b/],
   ['Pasta, rijst & wereld', /pasta|spaghetti|penne|fusilli|macaroni|lasagne|\brijst\b|bami|noedel|tortilla|ketjap|sambal|kokosmelk|soja|currypasta|chipotle|taco/],
   ['Zuivel, kaas & eieren', /kaas|parmez|gruy|emmental|mozzarella|melk|room|crème|creme|boter|yoghurt|\bei(eren)?\b|eidooier|mascarpone|monchou/],
   ['Kruiden & specerijen', /peper\b|zout|kaneel|nootmuskaat|paprikapoeder|kerrie|komijn|djint|oregano|tijm|laurier|kruidnagel|kruiden|chili|vanillestokje/],
-  ['Sauzen, olie & conserven', /mayonaise|ketchup|mosterd|saus|puree|blik|\bpot\b|olie|azijn|bouillon|augurk|zilverui|olijven|ananas|\bmais\b|kikkererwt|vlaaifruit|op sap|atjar|zongedroogd|appelstroop|jam|honing|dulce/],
-  ['Bakken & ontbijt', /bloem|bakmeel|suiker|vanille|bakpoeder|gist|ma[iï]zena|cacao|chocolade|custard|spijs|rozijn|tuttifrutti|cranberr|noten|walnot|pijnboom|amandel|kokosrasp|paneermeel|panko/],
+  ['Sauzen, olie & conserven', /amarena|mayonaise|ketchup|mosterd|saus|puree|blik|\bpot\b|olie|azijn|bouillon|augurk|zilverui|olijven|ananas|\bmais\b|kikkererwt|vlaaifruit|op sap|atjar|zongedroogd|appelstroop|jam|honing|dulce/],
+  ['Bakken & ontbijt', /gelatine|gedroogde|bloem|bakmeel|suiker|vanille|bakpoeder|gist|ma[iï]zena|cacao|chocolade|custard|spijs|rozijn|tuttifrutti|cranberr|noten|walnot|pijnboom|amandel|kokosrasp|paneermeel|panko/],
   ['Brood & koek', /brood|stokbro|wrap|pizzabodem|ontbijtkoek|lange vingers|koek|bastogne|speculaas|digestive|biscuit/],
   ['Vlees & vis', /gehakt|\bkip|vlees|worst|spek|\bham\b|salami|zalm|carpaccio|riblap|fricandeau|hamlap|shoarma|garnal|\bvis\b|filet/],
   ['Groente & fruit', /spruit|broccoli|champignon|tomaat|tomaten|rucola|\bsla\b|\bui\b|uien|sjalot|knoflook|prei|wortel|paprika|courgette|spinazie|andijvie|witlof|bloemkool|aardappel|kriel|appel|citroen|limoen|avocado|bosui|peterselie|bieslook|basilicum|gember|peer|banaan|komkommer|kool|selderij|asperge|kersen|druif|sinaasappel/],

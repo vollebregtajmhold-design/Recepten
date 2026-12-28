@@ -311,7 +311,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '9.2';
+const VERSIE = '9.3';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -383,6 +383,10 @@ function zetGedeeldeVinkjes(v){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'bloemkoolovenschotel-gehakt', titel:'Bloemkoolovenschotel met gehakt', categorie:'AVG', sub:'Vlees', tijd:60, personen:4, foto:'', link:'https://www.lekkerensimpel.com/bloemkoolovenschotel-met-gehakt/',
+   ingredienten:['600 g aardappelschijfjes','300 g bloemkoolroosjes','250 g rundergehakt','1 ui (gesnipperd)','1 teentje knoflook (fijn)','2 tl tijm','1 tl paprikapoeder','25 g boter','25 g bloem','250 ml melk','50 g geraspte kaas (voor de saus)','geraspte kaas (om over de schotel te strooien)','scheutje olie','zout en peper'],
+   stappen:['Zet de oven aan op 180 °C.','Kook de aardappelschijfjes en de bloemkool samen ongeveer 8 minuten. Giet af.','Bak de ui en knoflook 2 à 3 minuten in een beetje olie. Doe het gehakt erbij met de tijm en paprikapoeder. Bak tot het gehakt los en gaar is.','Kaassaus: smelt de boter in een steelpan. Doe de bloem erbij en laat 1 minuut pruttelen.','Doe de melk er beetje bij beetje bij. Roer steeds goed met een garde.','Is de saus wat dikker? Roer dan de 50 g kaas erdoor. Doe er zout en peper bij en zet het vuur uit.','Doe aardappel, bloemkool en gehakt in een ovenschaal. Giet de kaassaus erover en schep alles een beetje door elkaar.','Strooi de rest van de kaas erover. Bak de schotel ongeveer 30 minuten in de oven, tot hij goudbruin is.'],
+   notitie:'Makkelijke doordeweekse ovenschotel. Lekker met een frisse salade of appelmoes.'},
   {id:'bitterkoekjespudding', titel:'Bitterkoekjespudding', categorie:'Overige', sub:'Toetje', tijd:30, personen:4, foto:'', link:'https://www.ah.nl/allerhande/recept/R-R1185012/bitterkoekjespudding',
    ingredienten:['6 blaadjes gelatine','1 vanillestokje','300 ml volle melk','40 g kristalsuiker','50 ml amaretto','400 ml slagroom','250 g bitterkoekjes'],
    stappen:['Leg de gelatine 5 minuten in koud water. Snijd het vanillestokje open en schraap het merg eruit.','Breng de melk met de suiker en het vanillemerg aan de kook. Laat 3 minuten zacht koken en daarna 5 minuten afkoelen.','Zet de pan in een bak met koud water. Knijp de gelatine uit en roer hem met de amaretto door de melk tot hij is opgelost.','Laat het in ongeveer 30 minuten afkoelen tot kamertemperatuur. Roer af en toe. Zet de pan daarna 15 minuten in de koelkast, tot het iets dikker wordt.','Klop de slagroom stijf. Verkruimel de bitterkoekjes.','Schep het melkmengsel en 2/3 van de bitterkoekjes voorzichtig door de slagroom.','Spoel een puddingvorm van 1 liter om met koud water (niet afdrogen). Schep het mengsel erin, dek af en zet minstens 5 uur in de koelkast.','Keer de pudding om op een schaal en strooi de rest van de bitterkoekjes erover.'],

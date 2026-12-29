@@ -173,6 +173,19 @@ a.mini{text-decoration:none}
 .sugg-onder .week{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;font-size:.8rem;font-weight:700}
 .sugg-onder .week span{padding:2px 7px;border-radius:6px;background:#fff;border:1px solid var(--rand);color:var(--tekst);white-space:nowrap}
 .sugg-onder .r1 a{color:var(--blauw);margin-left:6px;font-weight:700}
+.sugg-onder .r1-knoppen{display:flex;gap:6px}
+.sugg-onder .r1 a.mini.plan-knop{margin-left:0;text-decoration:none;color:#fff;background:var(--paars);border-color:var(--paars)}
+.plan-form{display:flex;gap:8px;padding:0 14px 10px}
+.plan-form input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:9px 11px;border:2px solid var(--rand);border-radius:10px;background:#fff}
+.plan-form .knop{flex:0 0 auto}
+.plan-sugg{display:flex;flex-direction:column;gap:4px;padding:0 14px}
+.plan-sugg:not(:empty){padding-bottom:10px}
+.plan-optie{text-align:left;font:inherit;font-weight:700;padding:9px 11px;border:1px solid var(--rand);border-radius:8px;background:#fff;color:var(--groen);cursor:pointer}
+.plan-rij{display:flex;align-items:center;gap:8px;padding:0 14px 10px}
+.plan-wat{flex:1;min-width:0;display:flex;flex-direction:column;padding:9px 11px;border-radius:10px;background:#fff;border:1px solid var(--rand);text-decoration:none;color:var(--tekst)}
+.plan-wat b{color:var(--groen)}
+.plan-wat small{color:var(--grijs);font-weight:600}
+.plan-weg{border:0;background:none;color:var(--grijs);font-size:1.5rem;cursor:pointer;padding:0 6px}
 @media(max-width:400px){.home{padding:10px 10px 0}.sugg-onder{padding:8px 10px 10px}.sugg-onder .r1 a{margin-left:4px}main{padding-left:10px;padding-right:10px}}
 .sugg-onder .week span.vol{background:var(--groen);border-color:var(--groen);color:#fff}
 
@@ -311,7 +324,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '9.3';
+const VERSIE = '9.4';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -339,6 +352,8 @@ const emoji = c => ({Rijst:'🍚',Pasta:'🍝',AVG:'🥔',Overige:'🍽️',Vlee
 let recepten = [];
 let dagboek = {};   // per dag: {cat, titel}
 const DAGBOEK_ID = '_dagboek', DAGBOEK_KEY = 'receptenpilot_dagboek';
+let planning = {};   // dag -> {id, tekst}
+const PLANNING_ID = '_planning', PLANNING_KEY = 'receptenpilot_planning';
 let eigenLijst = [];   // eigen boodschappen: {id, tekst, af}
 const EIGEN_ID = '_eigenlijst', EIGEN_KEY = 'receptenpilot_eigenlijst';
 let eigenConcept = '';
@@ -593,6 +608,8 @@ const opslag = {
         const luister = () => stop = fs.onSnapshot(fs.collection(this.db,'recepten'), async snap => {
           const boek = snap.docs.find(d => d.id === DAGBOEK_ID);
           dagboek = (boek && boek.data().dagen) || {};
+          const plan = snap.docs.find(d => d.id === PLANNING_ID);
+          planning = (plan && plan.data().dagen) || {};
           const eigen = snap.docs.find(d => d.id === EIGEN_ID);
           eigenLijst = (eigen && eigen.data().items) || [];
           const vink = snap.docs.find(d => d.id === VINKJES_ID);
@@ -626,6 +643,7 @@ const opslag = {
       }catch(e){ console.error(e); toast('Firebase lukt niet, ik gebruik lokaal'); }
     }
     try{ dagboek = JSON.parse(localStorage.getItem(DAGBOEK_KEY)) || {}; }catch{ dagboek = {}; }
+    try{ planning = JSON.parse(localStorage.getItem(PLANNING_KEY)) || {}; }catch{ planning = {}; }
     try{ eigenLijst = JSON.parse(localStorage.getItem(EIGEN_KEY)) || []; }catch{ eigenLijst = []; }
     try{ recepten = JSON.parse(localStorage.getItem(LS_KEY)) || null; }catch{ recepten = null; }
     if (!recepten){
@@ -664,6 +682,16 @@ const opslag = {
       return;
     }
     try{ localStorage.setItem(DAGBOEK_KEY, JSON.stringify(dagboek)); }catch{}
+  },
+  async bewaarPlanning(){
+    const grens = dagNr(vandaag()) - 7;   // oude dagen opruimen
+    for (const d of Object.keys(planning)) if (dagNr(d) < grens) delete planning[d];
+    if (this.db){
+      try{ await this.fs.setDoc(this.fs.doc(this.db,'recepten',PLANNING_ID), {titel:'_planning', dagen:planning}); }
+      catch(e){ toast('Opslaan lukt niet'); }
+      return;
+    }
+    try{ localStorage.setItem(PLANNING_KEY, JSON.stringify(planning)); }catch{}
   },
   async bewaarEigen(){
     if (this.db){
@@ -765,13 +793,20 @@ function suggestieHtml(){
     const r = recepten.find(x => x.titel === gv.titel);
     sg = r ? {r, gegeten: true} : {r: {id: '', titel: gv.titel || gv.cat, categorie: gv.titel ? gv.cat : 'zelf ingevuld'}, gegeten: true, los: true};
   }
+  let gepland = false;
+  const pv = planning[vandaag()];
+  if (pv && !(sg && sg.gegeten)){
+    const r = pv.id && recepten.find(x => x.id === pv.id);
+    sg = r ? {r} : {r: {id:'', titel: pv.tekst || (pv.id ? 'recept' : ''), categorie: 'eigen plan'}, los: true, plan: true};
+    gepland = true;
+  }
   const balk = Object.keys(WEEKMENU).map(c => `<span class="${stand[c] >= WEEKMENU[c] ? 'vol' : ''}">${c} ${Math.min(stand[c], WEEKMENU[c])}/${WEEKMENU[c]}</span>`).join('');
   return `<div class="sugg">
-    <div class="sugg-kop">${sg && sg.gegeten ? 'Vandaag gegeten' : 'Suggestie voor vandaag'}</div>
-    ${sg ? `<a class="sugg-recept" href="${sg.los ? '#week' : '#r/' + encodeURIComponent(sg.r.id)}"><b>${esc(sg.r.titel)}</b><span>${esc(sg.r.categorie||'')}${sg.r.sub ? ' · ' + esc(soortNaam(sg.r.sub)) : ''}${sg.r.tijd ? ' · ' + sg.r.tijd + ' min' : ''}</span>${sg.gegeten ? '<span class="sugg-ok">Eet smakelijk! Morgen een nieuwe suggestie.</span>' : ''}</a>`
+    <div class="sugg-kop">${sg && sg.gegeten ? 'Vandaag gegeten' : gepland ? 'Gepland voor vandaag' : 'Suggestie voor vandaag'}</div>
+    ${sg ? `<a class="sugg-recept" href="${sg.plan ? '#planning' : sg.los ? '#week' : '#r/' + encodeURIComponent(sg.r.id)}"><b>${esc(sg.r.titel)}</b><span>${esc(sg.r.categorie||'')}${sg.r.sub ? ' · ' + esc(soortNaam(sg.r.sub)) : ''}${sg.r.tijd ? ' · ' + sg.r.tijd + ' min' : ''}</span>${sg.gegeten ? '<span class="sugg-ok">Eet smakelijk! Morgen een nieuwe suggestie.</span>' : ''}</a>`
          : `<div class="sugg-recept"><span>Geen suggestie: alles is de laatste 2 weken al gegeten.</span></div>`}
     <div class="sugg-onder">
-      <div class="r1"><span>Laatste 7 dagen <a href="#week">aanpassen</a></span>${sg && !sg.gegeten ? `<button class="mini" id="anderSugg">Andere</button>` : ''}</div>
+      <div class="r1"><span>Gegeten <a href="#week">aanpassen</a></span><span class="r1-knoppen"><a class="mini plan-knop" href="#planning">Planning</a>${sg && !sg.gegeten && !gepland ? `<button class="mini" id="anderSugg">Andere</button>` : ''}</span></div>
       <a class="week" href="#week">${balk}</a>
     </div>
   </div>`;
@@ -846,6 +881,67 @@ function toonWeek(){
     try{ await opslag.bewaarDagboek(); }catch{ return; }
     toonWeek(); scrollTo(0, y);
   });
+}
+
+/* ---------- Planning: wat eten we de komende 5 dagen? ---------- */
+function datumPlus(k){ const d = new Date(); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function toonPlanning(){
+  const act = document.activeElement;
+  if (act && act.classList && act.classList.contains('plan-in') && $('#planLijst')) return;   // niet storen tijdens het typen
+  const dagen = ['Zondag','Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag'];
+  const rijen = [];
+  for (let k = 0; k < 5; k++){
+    const d = datumPlus(k), dt = new Date(); dt.setDate(dt.getDate() + k);
+    const naam = k === 0 ? 'Vandaag' : k === 1 ? 'Morgen' : dagen[dt.getDay()];
+    const p = planning[d], r = p && p.id && recepten.find(x => x.id === p.id);
+    const inhoud = r ? `<a class="plan-wat" href="#r/${encodeURIComponent(r.id)}"><b>${esc(r.titel)}</b><small>${esc(r.categorie || '')}${r.sub ? ' · ' + esc(soortNaam(r.sub)) : ''}${r.tijd ? ' · ' + r.tijd + ' min' : ''}${r.kerst ? ' · op weekmenu' : ''}</small></a>`
+      : p && p.tekst ? `<div class="plan-wat"><b>${esc(p.tekst)}</b><small>eigen plan</small></div>` : '';
+    rijen.push(`<div class="dag plan-dag">
+      <div class="dag-kop"><b>${naam}</b><span>${dagMaand(d)}</span></div>
+      ${inhoud ? `<div class="plan-rij">${inhoud}<button class="weg plan-weg" data-d="${d}" aria-label="Weghalen">×</button></div>`
+        : `<form class="plan-form" data-d="${d}"><input class="plan-in" type="text" placeholder="Recept of eigen plan" autocomplete="off" enterkeyhint="done"><button class="knop paars" type="submit">Zet erin</button></form><div class="plan-sugg"></div>`}
+    </div>`);
+  }
+  const planRecepten = Object.entries(planning).filter(([d]) => dagNr(d) >= dagNr(vandaag())).map(([, p]) => p.id && recepten.find(x => x.id === p.id)).filter(Boolean);
+  $('#app').innerHTML = `
+  <button class="terug" onclick="location.hash=''">← Start</button>
+  <section class="paneel" id="planLijst">
+    <div class="paneel-kop"><h2>Planning</h2></div>
+    <div class="rij" style="background:var(--wit);font-size:.92rem">Typ een paar letters en kies een recept. Of typ zelf iets, zoals <i>pizza halen</i> of <i>bij oma eten</i>, en tik op <b>Zet erin</b>.</div>
+    ${rijen.join('')}
+    ${planRecepten.length ? `<div class="knoppen"><button class="knop licht" id="planNaarWeek">Geplande recepten op het weekmenu</button></div>` : ''}
+  </section>`;
+  const zet = async (d, waarde) => {
+    planning[d] = waarde;
+    document.activeElement && document.activeElement.blur();
+    await opslag.bewaarPlanning();
+    const y = scrollY; toonPlanning(); scrollTo(0, y);
+  };
+  $('#app').querySelectorAll('.plan-form').forEach(f => {
+    const inp = f.querySelector('.plan-in'), box = f.nextElementSibling, d = f.dataset.d;
+    inp.oninput = () => {
+      const q = norm(inp.value.trim());
+      if (q.length < 2){ box.innerHTML = ''; return; }
+      const hits = recepten.filter(r => !SOORT_OVERIG.includes(r.sub) && norm(r.titel).includes(q)).slice(0, 6);
+      box.innerHTML = hits.map(r => `<button type="button" class="plan-optie" data-id="${esc(r.id)}">${markeer(r.titel, inp.value.trim())}</button>`).join('');
+      box.querySelectorAll('.plan-optie').forEach(b => b.onmousedown = b.ontouchstart = e => { e.preventDefault(); zet(d, {id: b.dataset.id}); });
+    };
+    f.onsubmit = e => {
+      e.preventDefault();
+      const t = inp.value.trim(); if (!t) return;
+      const q = norm(t), exact = recepten.find(r => norm(r.titel) === q);
+      zet(d, exact ? {id: exact.id} : {tekst: t});
+    };
+  });
+  $('#app').querySelectorAll('.plan-weg').forEach(b => b.onclick = async () => {
+    delete planning[b.dataset.d]; await opslag.bewaarPlanning();
+    const y = scrollY; toonPlanning(); scrollTo(0, y);
+  });
+  if ($('#planNaarWeek')) $('#planNaarWeek').onclick = async () => {
+    for (const r of planRecepten) if (!r.kerst){ try{ await opslag.bewaar({...r, kerst: true}); }catch{} }
+    toast('Op het weekmenu gezet. Bekijk de boodschappen.');
+    const y = scrollY; toonPlanning(); scrollTo(0, y);
+  };
 }
 
 /* ---------- Boodschappenlijst (uit het kerstmenu) ---------- */
@@ -1209,6 +1305,7 @@ function render(behoud){
   if (h.startsWith('#edit/')) return toonForm(decodeURIComponent(h.slice(6)));
   if (h === '#instellingen') return toonInstellingen();
   if (h === '#week') return toonWeek();
+  if (h === '#planning') return toonPlanning();
   if (h === '#boodschappen' || h === '#lijstje') return toonBoodschappen();
   if (h === '#weekmenu' || h === '#kerst'){
     filterCat = 'Alles'; filterSub = 'Alles'; alleenSnel = false; alleenKerst = true; zoekTekst = ''; $('#zoek').value = '';

@@ -326,7 +326,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '9.5';
+const VERSIE = '9.6';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -911,7 +911,10 @@ function toonPlanning(){
     <div class="paneel-kop"><h2>Planning</h2></div>
     <div class="rij" style="background:var(--wit);font-size:.92rem">Typ een paar letters en kies een recept. Of typ zelf iets, zoals <i>pizza halen</i> of <i>bij oma eten</i>, en tik op <b>Zet erin</b>.</div>
     ${rijen.join('')}
-    ${planRecepten.length ? `<div class="knoppen"><button class="knop licht" id="planNaarWeek">Geplande recepten op het weekmenu</button></div>` : ''}
+    ${planRecepten.length ? `<div class="knoppen">${planRecepten.some(r => !r.kerst)
+        ? `<button class="knop licht" id="planNaarWeek">Zet ${planRecepten.filter(r => !r.kerst).length} recept(en) op het weekmenu</button>`
+        : `<span style="align-self:center;font-weight:700;color:var(--grijs)">Alle geplande recepten staan op het weekmenu.</span>`}
+        <a class="knop paars" href="#boodschappen" style="text-decoration:none">Naar de boodschappen</a></div>` : ''}
   </section>`;
   const zet = async (d, waarde) => {
     planning[d] = waarde;
@@ -941,7 +944,7 @@ function toonPlanning(){
   });
   if ($('#planNaarWeek')) $('#planNaarWeek').onclick = async () => {
     for (const r of planRecepten) if (!r.kerst){ try{ await opslag.bewaar({...r, kerst: true}); }catch{} }
-    toast('Op het weekmenu gezet. Bekijk de boodschappen.');
+    toast('Op het weekmenu gezet');
     const y = scrollY; toonPlanning(); scrollTo(0, y);
   };
 }

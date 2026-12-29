@@ -326,7 +326,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '9.6';
+const VERSIE = '9.7';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -400,6 +400,10 @@ function zetGedeeldeVinkjes(v){
 
 /* ---------- Voorbeeldrecepten ---------- */
 const VOORBEELD = [
+  {id:'aardbeien-tiramisu', titel:'Aardbeien-tiramisu', categorie:'Overige', sub:'Toetje', tijd:20, personen:6, foto:'', link:'https://www.leukerecepten.nl/recepten/aardbeien-tiramisu/',
+   ingredienten:['400 ml slagroom','400 g mascarpone (of roomkaas)','50 g poedersuiker','3 el aardbeienjam','200 g lange vingers','250 g aardbeien','250 ml verse sinaasappelsap','muntblaadjes (als je wilt)'],
+   stappen:['Klop slagroom, mascarpone en poedersuiker met de mixer tot een dikke room. Stop op tijd, anders wordt het korrelig.','Roer de jam er voorzichtig door. Er mogen nog strepen jam te zien zijn.','Doe het sinaasappelsap in een diep bord. Doop de lange vingers één voor één heel kort in het sap.','Leg de helft van de lange vingers op de bodem van een schaal.','Schep de helft van de room erover en strijk glad.','Leg de rest van de lange vingers erop en daarna de rest van de room. Strijk de bovenkant glad.','Snijd de aardbeien in plakjes en leg ze bovenop.','Zet de schaal minstens 4 uur in de koelkast. Leg er vlak voor het serveren wat munt op.'],
+   notitie:'Een frisse tiramisu zonder koffie en zonder alcohol. Lekker om een dag van tevoren te maken.'},
   {id:'bloemkoolovenschotel-gehakt', titel:'Bloemkoolovenschotel met gehakt', categorie:'AVG', sub:'Vlees', tijd:60, personen:4, foto:'', link:'https://www.lekkerensimpel.com/bloemkoolovenschotel-met-gehakt/',
    ingredienten:['600 g aardappelschijfjes','300 g bloemkoolroosjes','250 g rundergehakt','1 ui (gesnipperd)','1 teentje knoflook (fijn)','2 tl tijm','1 tl paprikapoeder','25 g boter','25 g bloem','250 ml melk','50 g geraspte kaas (voor de saus)','geraspte kaas (om over de schotel te strooien)','scheutje olie','zout en peper'],
    stappen:['Zet de oven aan op 180 °C.','Kook de aardappelschijfjes en de bloemkool samen ongeveer 8 minuten. Giet af.','Bak de ui en knoflook 2 à 3 minuten in een beetje olie. Doe het gehakt erbij met de tijm en paprikapoeder. Bak tot het gehakt los en gaar is.','Kaassaus: smelt de boter in een steelpan. Doe de bloem erbij en laat 1 minuut pruttelen.','Doe de melk er beetje bij beetje bij. Roer steeds goed met een garde.','Is de saus wat dikker? Roer dan de 50 g kaas erdoor. Doe er zout en peper bij en zet het vuur uit.','Doe aardappel, bloemkool en gehakt in een ovenschaal. Giet de kaassaus erover en schep alles een beetje door elkaar.','Strooi de rest van de kaas erover. Bak de schotel ongeveer 30 minuten in de oven, tot hij goudbruin is.'],
@@ -1176,7 +1180,7 @@ const AFDELINGEN = [
   ['Bakken & ontbijt', /gelatine|gedroogde|bloem|bakmeel|suiker|vanille|bakpoeder|gist|ma[iï]zena|cacao|chocolade|custard|spijs|rozijn|tuttifrutti|cranberr|noten|walnot|pijnboom|amandel|kokosrasp|paneermeel|panko/],
   ['Brood & koek', /brood|stokbro|wrap|pizzabodem|ontbijtkoek|lange vingers|koek|bastogne|speculaas|digestive|biscuit/],
   ['Vlees & vis', /gehakt|\bkip|vlees|worst|spek|\bham\b|salami|zalm|carpaccio|riblap|fricandeau|hamlap|shoarma|garnal|\bvis\b|filet/],
-  ['Groente & fruit', /spruit|broccoli|champignon|tomaat|tomaten|rucola|\bsla\b|\bui\b|uien|sjalot|knoflook|prei|wortel|paprika|courgette|spinazie|andijvie|witlof|bloemkool|aardappel|kriel|appel|citroen|limoen|avocado|bosui|peterselie|bieslook|basilicum|gember|peer|banaan|komkommer|kool|selderij|asperge|kersen|druif|sinaasappel/],
+  ['Groente & fruit', /aardbei|munt|spruit|broccoli|champignon|tomaat|tomaten|rucola|\bsla\b|\bui\b|uien|sjalot|knoflook|prei|wortel|paprika|courgette|spinazie|andijvie|witlof|bloemkool|aardappel|kriel|appel|citroen|limoen|avocado|bosui|peterselie|bieslook|basilicum|gember|peer|banaan|komkommer|kool|selderij|asperge|kersen|druif|sinaasappel/],
 ];
 function afdelingVan(naam){ const n = norm(naam); for (const [a, re] of AFDELINGEN) if (re.test(n)) return a; return 'Overig'; }
 const EENHEID = {g:'g', gr:'g', gram:'g', kg:'kg', ml:'ml', l:'l', liter:'l', el:'el', tl:'tl'};

@@ -184,6 +184,8 @@ a.mini{text-decoration:none}
 .plan-rij{display:flex;align-items:center;gap:8px;padding:0 14px 10px}
 .plan-wat{flex:1;min-width:0;display:flex;flex-direction:column;padding:9px 11px;border-radius:10px;background:#fff;border:1px solid var(--rand);text-decoration:none;color:var(--tekst)}
 .plan-wat b{color:var(--groen)}
+.plan-wat.op-week{border:2px solid #c62828}
+.op-week-tekst{color:#c62828;font-weight:800}
 .plan-wat small{color:var(--grijs);font-weight:600}
 .plan-weg{border:0;background:none;color:var(--grijs);font-size:1.5rem;cursor:pointer;padding:0 6px}
 @media(max-width:400px){.home{padding:10px 10px 0}.sugg-onder{padding:8px 10px 10px}.sugg-onder .r1 a{margin-left:4px}main{padding-left:10px;padding-right:10px}}
@@ -324,7 +326,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '9.4';
+const VERSIE = '9.5';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -894,7 +896,7 @@ function toonPlanning(){
     const d = datumPlus(k), dt = new Date(); dt.setDate(dt.getDate() + k);
     const naam = k === 0 ? 'Vandaag' : k === 1 ? 'Morgen' : dagen[dt.getDay()];
     const p = planning[d], r = p && p.id && recepten.find(x => x.id === p.id);
-    const inhoud = r ? `<a class="plan-wat" href="#r/${encodeURIComponent(r.id)}"><b>${esc(r.titel)}</b><small>${esc(r.categorie || '')}${r.sub ? ' · ' + esc(soortNaam(r.sub)) : ''}${r.tijd ? ' · ' + r.tijd + ' min' : ''}${r.kerst ? ' · op weekmenu' : ''}</small></a>`
+    const inhoud = r ? `<a class="plan-wat ${r.kerst ? 'op-week' : ''}" href="#r/${encodeURIComponent(r.id)}"><b>${esc(r.titel)}</b><small>${esc(r.categorie || '')}${r.sub ? ' · ' + esc(soortNaam(r.sub)) : ''}${r.tijd ? ' · ' + r.tijd + ' min' : ''}${r.kerst ? ' · <span class="op-week-tekst">op weekmenu</span>' : ''}</small></a>`
       : p && p.tekst ? `<div class="plan-wat"><b>${esc(p.tekst)}</b><small>eigen plan</small></div>` : '';
     rijen.push(`<div class="dag plan-dag">
       <div class="dag-kop"><b>${naam}</b><span>${dagMaand(d)}</span></div>

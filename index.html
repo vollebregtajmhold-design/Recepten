@@ -187,6 +187,14 @@ a.mini{text-decoration:none}
 .plan-wat.op-week{border:2px solid #c62828}
 .op-week-tekst{color:#c62828;font-weight:800}
 .plan-wat small{color:var(--grijs);font-weight:600}
+.historie{border-top:1px solid var(--rand);background:#f1f1ef}
+.historie summary{padding:10px 14px;font-weight:800;color:var(--grijs);cursor:pointer;list-style:none}
+.historie summary::before{content:'›';display:inline-block;margin-right:8px;transition:transform .15s}
+.historie[open] summary::before{transform:rotate(90deg)}
+.historie summary span{font-weight:600;margin-left:6px}
+.hist-rij{display:flex;gap:10px;padding:7px 14px;border-top:1px solid #e2e2de;color:#777;font-size:.92rem}
+.hist-dag{flex:0 0 5.4em;font-weight:700;white-space:nowrap}
+.hist-wat a{color:#777}
 .plan-weg{border:0;background:none;color:var(--grijs);font-size:1.5rem;cursor:pointer;padding:0 6px}
 @media(max-width:400px){.home{padding:10px 10px 0}.sugg-onder{padding:8px 10px 10px}.sugg-onder .r1 a{margin-left:4px}main{padding-left:10px;padding-right:10px}}
 .sugg-onder .week span.vol{background:var(--groen);border-color:var(--groen);color:#fff}
@@ -326,7 +334,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '9.7';
+const VERSIE = '9.8';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -690,7 +698,7 @@ const opslag = {
     try{ localStorage.setItem(DAGBOEK_KEY, JSON.stringify(dagboek)); }catch{}
   },
   async bewaarPlanning(){
-    const grens = dagNr(vandaag()) - 7;   // oude dagen opruimen
+    const grens = dagNr(vandaag()) - 20;   // historie: 20 dagen bewaren
     for (const d of Object.keys(planning)) if (dagNr(d) < grens) delete planning[d];
     if (this.db){
       try{ await this.fs.setDoc(this.fs.doc(this.db,'recepten',PLANNING_ID), {titel:'_planning', dagen:planning}); }
@@ -891,6 +899,19 @@ function toonWeek(){
 
 /* ---------- Planning: wat eten we de komende 5 dagen? ---------- */
 function datumPlus(k){ const d = new Date(); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+let historieOpen = false;
+function historieHtml(){
+  const nu = dagNr(vandaag()), dagen = ['zo','ma','di','wo','do','vr','za'];
+  const oud = Object.keys(planning).filter(d => dagNr(d) < nu && dagNr(d) >= nu - 20 && planning[d] && (planning[d].id || planning[d].tekst)).sort().reverse();
+  if (!oud.length) return '';
+  return `<details class="historie" ${historieOpen ? 'open' : ''}><summary>Historie <span>${oud.length} dagen</span></summary>
+    ${oud.map(d => {
+      const p = planning[d], r = p.id && recepten.find(x => x.id === p.id), dt = new Date(d + 'T12:00');
+      const wat = r ? `<a href="#r/${encodeURIComponent(r.id)}">${esc(r.titel)}</a>` : esc(p.tekst || 'recept is verwijderd');
+      return `<div class="hist-rij"><span class="hist-dag">${dagen[dt.getDay()]} ${dagMaand(d)}</span><span class="hist-wat">${wat}</span></div>`;
+    }).join('')}
+  </details>`;
+}
 function toonPlanning(){
   const act = document.activeElement;
   if (act && act.classList && act.classList.contains('plan-in') && $('#planLijst')) return;   // niet storen tijdens het typen
@@ -915,6 +936,7 @@ function toonPlanning(){
     <div class="paneel-kop"><h2>Planning</h2></div>
     <div class="rij" style="background:var(--wit);font-size:.92rem">Typ een paar letters en kies een recept. Of typ zelf iets, zoals <i>pizza halen</i> of <i>bij oma eten</i>, en tik op <b>Zet erin</b>.</div>
     ${rijen.join('')}
+    ${historieHtml()}
     ${planRecepten.length ? `<div class="knoppen">${planRecepten.some(r => !r.kerst)
         ? `<button class="knop licht" id="planNaarWeek">Zet ${planRecepten.filter(r => !r.kerst).length} recept(en) op het weekmenu</button>`
         : `<span style="align-self:center;font-weight:700;color:var(--grijs)">Alle geplande recepten staan op het weekmenu.</span>`}
@@ -942,6 +964,7 @@ function toonPlanning(){
       zet(d, exact ? {id: exact.id} : {tekst: t});
     };
   });
+  const hist = $('#app').querySelector('.historie'); if (hist) hist.ontoggle = () => { historieOpen = hist.open; };
   $('#app').querySelectorAll('.plan-weg').forEach(b => b.onclick = async () => {
     delete planning[b.dataset.d]; await opslag.bewaarPlanning();
     const y = scrollY; toonPlanning(); scrollTo(0, y);

@@ -334,7 +334,7 @@ const FIREBASE_CONFIG = {
 */
 
 /* Versienummer: wordt bij elke nieuwe versie opgehoogd */
-const VERSIE = '9.8';
+const VERSIE = '9.9';
 /* Het familie-account in Firebase (Authentication → Users). Alleen het wachtwoord wordt gevraagd. */
 const FAMILIE_EMAIL = 'familie@recepten-pilot.nl';
 const CATEGORIEEN = ['Rijst','Pasta','AVG','Overige'];          // hoofdgroep
@@ -351,7 +351,7 @@ const LS_KEY = 'receptenpilot_v2';
 const OUDE_KEY = 'receptenpilot_v1';
 const WEG_KEY = 'receptenpilot_verwijderd';
 const GEZIEN_KEY = 'receptenpilot_gezien';
-const OPGERUIMD = ['appeltaart-mascarpone'];   // voorbeeldrecepten die weg moeten
+const OPGERUIMD = ['appeltaart-mascarpone','kip-kerrie'];   // voorbeeldrecepten die weg moeten
 const OUDE_VOORBEELDEN = ['curryworst','hutspot','zuurkool','lasagne','spinaziestamppot','kerriesoep','boerenkool','spaghetti-bolognese','zalm-oven','kip-kerrie','erwtensoep'];
 // oude indeling → nieuwe indeling
 const OMZET = {Vlees:['AVG','Vlees'],Kip:['Overige','Kip'],Vis:['Overige','Vis'],Vegetarisch:['Overige','Vlees'],Pasta:['Pasta','Vlees'],Stamppot:['AVG','Stamppot'],Ovenschotel:['Overige','Vlees'],Soep:['Overige','Vlees'],Wereldkeuken:['Rijst','Vlees'],Bijgerecht:['Overige','Vlees']};
@@ -596,10 +596,10 @@ const VOORBEELD = [
    ingredienten:['2 zalmfilets','300 g krieltjes','1 courgette','1 rode paprika','1 citroen','2 el olijfolie','1 tl dille'],
    stappen:['Verwarm de oven voor op 200 °C.','Halveer de krieltjes. Snijd de groenten in stukjes.','Meng krieltjes en groenten met olie, peper en zout op een bakplaat.','Bak 15 minuten in de oven.','Leg de zalm erop. Druppel citroen en strooi dille erover.','Bak nog 12 minuten.'],
    notitie:''},
-  {id:'kip-kerrie', titel:'Kip kerrie met rijst', categorie:'Rijst', sub:'Kip', tijd:30, personen:4, foto:'',
-   ingredienten:['500 g kipfilet','300 g rijst','1 ui','1 rode paprika','2 el kerriepoeder','400 ml kokosmelk','1 el olie'],
-   stappen:['Kook de rijst volgens de verpakking.','Snijd de kip in blokjes. Snijd ui en paprika.','Bak de kip goudbruin in olie.','Voeg ui, paprika en kerrie toe. Bak 3 minuten.','Giet de kokosmelk erbij. Laat 10 minuten zachtjes koken.'],
-   notitie:''},
+  {id:'kip-kerrie-lr', titel:'Kip kerrie', categorie:'Rijst', sub:'Kip', tijd:30, personen:2, foto:'', link:'https://www.leukerecepten.nl/recepten/kip-kerrie/',
+   ingredienten:['150 g rijst','200 g kipfilet (in blokjes)','200 g ananas (stukjes)','200 g sperziebonen','1 ui (gesnipperd)','½ blokje kippenbouillon','125 ml crème fraîche','1 el kerriepoeder','snufje komijn','snufje chili (als je wilt)','1 el limoensap','verse peterselie','beetje maïzena (als je wilt)','olie','zout en peper'],
+   stappen:['Kook de rijst zoals op de verpakking staat.','Kook de sperziebonen in ongeveer 14 minuten gaar.','Fruit de ui in wat olie. Bak de kip rondom goudbruin.','Doe de kerrie, komijn en eventueel chili erbij en bak even mee.','Doe er 100 ml water en het halve bouillonblokje bij. Laat 10 minuten zacht pruttelen.','Roer de crème fraîche erdoor en laat de saus wat dikker worden. Te dun? Roer er een beetje maïzena met water door.','Schep de sperziebonen en de ananas erdoor. Doe er zout, peper en limoensap bij.','Serveer met de rijst en strooi er peterselie over.'],
+   notitie:'Romige kip kerrie met ananas en sperziebonen. Het recept is voor 2 personen: zet de personen op 4 voor het hele gezin.'},
   {id:'erwtensoep', titel:'Erwtensoep', categorie:'Overige', sub:'Voorgerecht en hapje', tijd:150, personen:6, foto:'',
    ingredienten:['500 g spliterwten','2 l water','1 rookworst','300 g speklappen','1 knolselderij','2 winterwortels','2 preien','2 uien','2 bouillonblokjes'],
    stappen:['Spoel de spliterwten af.','Kook de erwten met de speklappen in het water. Laat 1 uur zachtjes koken.','Snijd de groenten in kleine stukjes.','Haal het spek eruit. Doe de groenten en bouillonblokjes in de pan.','Laat nog 1 uur zachtjes koken. Roer af en toe.','Verwarm de rookworst 10 minuten mee. Snijd worst en spek in plakjes.'],
